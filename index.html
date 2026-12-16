@@ -224,25 +224,25 @@ try { var p = localStorage.getItem("vt:theme") || "auto"; document.documentEleme
     </div>
 
     <div id="tab-performance" class="panel stack" role="tabpanel" aria-labelledby="tabbtn-performance" hidden>
-      <div class="chips" role="group" aria-label="Performance view">
-        <button id="performance-breakdown" class="chip" type="button" aria-controls="performance-breakdown-content" aria-pressed="true">Breakdown</button>
-        <button id="performance-trends" class="chip" type="button" aria-controls="performance-trends-content" aria-pressed="false">Trends</button>
+      <div class="chips segmented" role="group" aria-label="Performance view">
+        <button id="performance-maps" class="chip" type="button" aria-controls="performance-maps-content" aria-pressed="true">Agents &amp; maps</button>
+        <button id="performance-combat" class="chip" type="button" aria-controls="performance-combat-content" aria-pressed="false">Combat</button>
+        <button id="performance-team" class="chip" type="button" aria-controls="performance-team-content" aria-pressed="false">Team &amp; economy</button>
+        <button id="performance-trends" class="chip" type="button" aria-controls="performance-trends-content" aria-pressed="false">Progress</button>
       </div>
-      <div id="performance-breakdown-content" class="stack">
+      <div id="performance-maps-content" class="stack">
       <div class="two">
         <section class="card pad"><h2>By agent</h2><div id="by-agent"></div></section>
         <section class="card pad"><h2>By map</h2><div id="by-map"></div></section>
       </div>
       <section class="card pad">
-        <h2>Teammates</h2>
-        <div id="teammates"></div>
-        <p class="hint">Win rate with players you have queued with at least twice, in the selected game mode.</p>
-      </section>
-      <section class="card pad">
         <h2>Servers</h2>
         <div id="servers"></div>
         <p class="hint">The data centre each match ran on, which is what decides your ping. A "highest win rate" needs at least 5 games on a server, so a lucky few games don't win.</p>
       </section>
+      </div>
+
+      <div id="performance-combat-content" class="stack" hidden>
       <section class="card pad">
         <h2>Weapons</h2>
         <div id="weapons"></div>
@@ -252,11 +252,6 @@ try { var p = localStorage.getItem("vt:theme") || "auto"; document.documentEleme
         <h2>Attack and defence</h2>
         <div id="sides"></div>
         <p class="hint">Sides are worked out from who planted or defused the spike, so a few matches may be missing. The sides swap after round 12.</p>
-      </section>
-      <section class="card pad">
-        <h2>Economy</h2>
-        <div id="economy"></div>
-        <p class="hint">The buy type is your team's average loadout value per player at the start of a round: eco under 1,800 credits, force-buy up to 3,299, full buy from 3,300. Rounds 1 and 13 are pistol rounds.</p>
       </section>
       <section class="card pad">
         <h2>Opening duels and trades</h2>
@@ -273,7 +268,20 @@ try { var p = localStorage.getItem("vt:theme") || "auto"; document.documentEleme
         <div id="abilities"></div>
         <p class="hint">Casts per round of your C, Q, E and X abilities, by agent. X is your ultimate.</p>
       </section>
-    </div>
+      </div>
+
+      <div id="performance-team-content" class="stack" hidden>
+      <section class="card pad">
+        <h2>Teammates</h2>
+        <div id="teammates"></div>
+        <p class="hint">Win rate with players you have queued with at least twice, in the selected game mode.</p>
+      </section>
+      <section class="card pad">
+        <h2>Economy</h2>
+        <div id="economy"></div>
+        <p class="hint">The buy type is your team's average loadout value per player at the start of a round: eco under 1,800 credits, force-buy up to 3,299, full buy from 3,300. Rounds 1 and 13 are pistol rounds.</p>
+      </section>
+      </div>
 
       <div id="performance-trends-content" class="stack" hidden>
         <section class="card pad">

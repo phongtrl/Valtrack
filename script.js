@@ -921,21 +921,24 @@ const TABS = ["overview", "matches", "performance", "friends", "store"];
 
 let activeTab = null;
 
+const PERFORMANCE_VIEWS = ["maps", "combat", "team", "trends"];
+
 function showPerformance(view) {
-  for (const name of ["breakdown", "trends"]) {
+  if (!PERFORMANCE_VIEWS.includes(view)) view = "maps"; // "breakdown" from older versions opens the first view
+  for (const name of PERFORMANCE_VIEWS) {
     $("performance-" + name).setAttribute("aria-pressed", String(name === view));
     $("performance-" + name + "-content").hidden = name !== view;
   }
   store.set("vt:performance-view", view);
 }
 
-for (const view of ["breakdown", "trends"]) {
+for (const view of PERFORMANCE_VIEWS) {
   $("performance-" + view).addEventListener("click", () => showPerformance(view));
 }
 
 function showTab(name, focus = false) {
   if (name === "stats" || name === "progress") {
-    showPerformance(name === "progress" ? "trends" : "breakdown");
+    showPerformance(name === "progress" ? "trends" : "maps");
     name = "performance";
   }
   if (name === "compare") {
@@ -959,7 +962,7 @@ function showTab(name, focus = false) {
   });
   store.set(KEY_TAB, name);
   if (name === "friends") onFriendsTab();
-  if (name === "performance") showPerformance(store.get("vt:performance-view") === "trends" ? "trends" : "breakdown");
+  if (name === "performance") showPerformance(store.get("vt:performance-view") || "maps");
   if (shopTimer) { clearInterval(shopTimer); shopTimer = null; }
   $("mode-filter").parentElement.hidden = name === "store";
   if (name === "store") onStoreTab();

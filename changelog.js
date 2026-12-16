@@ -1,5 +1,8 @@
 /* Version history, newest first. Add a new entry at the top for every update. */
 const RELEASES = [
+  { version: "4.15", title: "Performance in four views", items: [
+    "Performance is split into Agents & maps, Combat, Team & economy and Progress, so each view stays short. Valtrack remembers the one you used last.",
+  ] },
   { version: "4.14", title: "Matches in the last 31 days", items: [
     "Overview shows how many saved matches you played in the last 31 days for the selected game mode.",
   ] },

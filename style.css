@@ -650,3 +650,8 @@ dialog p { margin-bottom: 18px; }
   .map-controls { gap: 6px; }
   .map-controls select { font-size: .78rem; text-overflow: ellipsis; }
 }
+
+/* Performance views: one row that scrolls sideways on narrow phones instead of wrapping */
+.chips.segmented { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+.chips.segmented::-webkit-scrollbar { display: none; }
+.chips.segmented .chip { flex: none; }
