@@ -1,5 +1,10 @@
 /* Version history, newest first. Add a new entry at the top for every update. */
 const RELEASES = [
+  { version: "5.2", title: "Time filter", items: [
+    "Choose 7 days, 30 days, this act or all time. Overview and Performance follow your choice.",
+    "The back button on your phone closes what is open and returns to Overview, instead of leaving the app.",
+    "Match history moved to a larger storage in your browser, with room for far more matches. Your saved matches move over by themselves.",
+  ] },
   { version: "5.1", title: "Shorter Combat and Progress", items: [
     "Combat: tables are compact on phones, and the explanations are folded under \"How this is counted\".",
     "Progress: your rank history comes first. On phones, pick one trend at a time.",

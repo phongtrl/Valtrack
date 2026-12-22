@@ -375,9 +375,10 @@ function renderRrChart() {
   renderRankSpark();
   const box = $("rr-chart");
   box.replaceChildren();
-  const data = [...rrHistory].reverse().filter((h) => h.score !== null);
+  const start = periodStart();
+  const data = [...rrHistory].reverse().filter((h) => h.score !== null && h.time >= start);
   if (data.length < 3) {
-    box.append(el("p", "empty", rrHistory.length ? "Not enough rank history yet." : "Rank history appears after you press Fetch latest."));
+    box.append(el("p", "empty", rrHistory.length ? `Not enough ranked games${periodPhrase() || " yet"}.` : "Rank history appears after you press Fetch latest."));
     return;
   }
   const last = data[data.length - 1];
@@ -385,7 +386,7 @@ function renderRrChart() {
   const meta = data.map((h) => ({ tone: h.change > 0 ? "win" : h.change < 0 ? "loss" : "", tag: `${h.change > 0 ? "+" : h.change < 0 ? "−" : ""}${Math.abs(h.change)} RR`, label: shortDate(h.time) }));
   box.append(chartCard("Rank rating", data.map((h) => h.score), (v) => String(Math.round(v)), {
     head: `${last.tier} · ${last.rr} RR`,
-    foot: `${net > 0 ? "+" : ""}${net} RR across your last ${data.length} ranked games`,
+    foot: `${net > 0 ? "+" : ""}${net} RR across ${data.length} ranked games${periodPhrase()}`,
     meta,
   }));
 }
@@ -962,9 +963,11 @@ function renderPerformanceComparison() {
   if (!previous.n) box.append(el("p", "hint", "Save at least 21 competitive matches to compare periods."));
 }
 
-function renderInsights(view) {
+// all: every match in the chosen game mode. Today and the comparison of ranked games ignore the time filter.
+function renderInsights(all) {
+  const view = inPeriod(all);
   renderPerformanceComparison();
-  renderSession(view);
+  renderSession(all);
   renderHighlights(view);
   renderCharts(view);
   renderRrChart();

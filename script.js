@@ -20,6 +20,7 @@ const RING = 2 * Math.PI * 70;
 
 let account = null; // { name, tag, region }
 let matches = [];
+let matchesReady = false; // false while the saved matches of a profile are being read
 
 const $ = (id) => document.getElementById(id);
 const lower = (s) => String(s || "").toLowerCase();
@@ -90,16 +91,17 @@ const markFetched = (kind, timestamp = Date.now()) => { store.set(fetchedKey(), 
 
 const matchKey = () => KEY_MATCHES + lower(account.name) + "#" + lower(account.tag);
 
-function saveMatches() {
-  if (store.set(matchKey(), JSON.stringify(matches))) return;
+// Only for browsers without a database, see storage.js.
+function saveMatchesLocally(owner, list) {
+  if (store.set(owner, JSON.stringify(list))) return;
   // Storage is full: keep every match, but drop the heavy player details and rounds from the oldest ones.
-  const slim = sortMatches(matches).map((m, i) => {
+  const slim = sortMatches(list).map((m, i) => {
     if (i < KEEP_DETAILS || !(m.details || m.timeline)) return m;
     const { details, timeline, mapLocationsSaved, ...rest } = m;
     return rest;
   });
-  if (store.set(matchKey(), JSON.stringify(slim))) {
-    matches = slim;
+  if (store.set(owner, JSON.stringify(slim))) {
+    if (matchKey() === owner) matches = slim;
     setStatus("Browser storage is nearly full, so older matches were saved without player details. Export a backup soon.", true);
   } else {
     setStatus("Couldn't save in this browser. Use Export to keep your data.", true);
@@ -108,15 +110,6 @@ function saveMatches() {
 
 // Earlier versions saved tied games as losses; the score tells the truth.
 const normalizeMatch = (m) => (m && m.result === "loss" && m.roundsWon === m.roundsLost ? { ...m, result: "draw" } : m);
-
-function loadMatches() {
-  try {
-    const parsed = JSON.parse(store.get(matchKey()) || "[]");
-    return Array.isArray(parsed) ? parsed.map(normalizeMatch) : [];
-  } catch (e) {
-    return [];
-  }
-}
 
 /* ---------- Start up ---------- */
 
@@ -140,6 +133,7 @@ function init() {
   applyTheme();
   registerServiceWorker();
   bindEvents();
+  bindPeriod();
   showTab(store.get(KEY_TAB) || "overview");
 
   let saved = null;
@@ -169,14 +163,20 @@ function showWelcome() {
   $("riot-name").focus();
 }
 
-function openAccount(acc) {
+async function openAccount(acc) {
   account = { ...acc, region: acc.region || savedCopy(regionCacheKey(acc))?.v || null };
   store.set(KEY_ACCOUNT, JSON.stringify(account));
   rememberRecentProfile(account);
-  matches = loadMatches();
+  matches = [];
+  matchesReady = false;
+  loadRr();
+  const owner = account;
+  const saved = await loadMatches();
+  if (account !== owner) return; // another profile was opened meanwhile
+  matches = saved;
+  matchesReady = true;
   resetMatchFilters();
   rankNow = null;
-  loadRr();
   $("welcome").hidden = true;
   $("app").hidden = false;
   $("who").replaceChildren(document.createTextNode(account.name), el("small", "", "#" + account.tag));
@@ -816,7 +816,7 @@ async function refreshRank() {
 }
 
 async function syncMatches(manual = true) {
-  if (syncing) return;
+  if (syncing || !matchesReady) return;
   const age = Date.now() - lastFetched("matches");
   if (age < (manual ? COOLDOWN_MS : FRESH_MS)) {
     if (manual) spinBriefly();
@@ -1012,6 +1012,7 @@ function showTab(name, focus = false) {
   if (name === "performance") showPerformance(store.get("vt:performance-view") || "maps");
   if (shopTimer) { clearInterval(shopTimer); shopTimer = null; }
   $("mode-filter").parentElement.hidden = name === "store" || name === "friends"; // neither uses the game mode
+  $("period-filter").parentElement.hidden = name !== "overview" && name !== "performance"; // Matches has its own date filters
   if (name === "store") onStoreTab();
 }
 
@@ -1161,7 +1162,7 @@ function bindEvents() {
 
   $("import").addEventListener("change", async (e) => {
     const file = e.target.files[0];
-    if (!file) return;
+    if (!file || !matchesReady) return;
     try {
       const data = JSON.parse(await file.text());
       const incoming = Array.isArray(data) ? data : data.matches;
@@ -1253,9 +1254,13 @@ function render() {
   renderModeFilter();
   renderMatchFilterOptions();
   renderFreshness();
-  const view = scope();
+  const all = scope();
+  renderPeriod();
+  const view = inPeriod(all);
+  renderPeriodEmpty(all.length > 0 && !view.length);
   const s = summarize(view);
   $("s-matches").textContent = s.n;
+  $("s-matches").nextElementSibling.textContent = periodChoice() === "all" ? "Saved matches" : `Matches${periodPhrase()}`;
   const recentCount = $("s-matches-31");
   if (recentCount) {
     const now = Date.now();
@@ -1264,7 +1269,10 @@ function render() {
       const playedAt = matchTime(match);
       return playedAt >= cutoff && playedAt <= now;
     }).length;
-    recentCount.textContent = `${total} in the last 31 days`;
+    // With a period chosen, say so when the saved history doesn't reach back that far.
+    const oldest = all[all.length - 1];
+    const short = oldest && matchTime(oldest) - periodStart() > 2 * DAY;
+    recentCount.textContent = periodChoice() === "all" ? `${total} in the last 31 days` : short ? `Your saved matches start ${shortDate(oldest.date)}` : "";
   }
   $("s-record").textContent = `${s.wins} – ${s.losses}${s.draws ? ` – ${s.draws}` : ""}`;
   $("s-record").nextElementSibling.textContent = s.draws ? "Wins – losses – draws" : "Wins and losses";
@@ -1277,8 +1285,8 @@ function render() {
   renderStrip(view);
   renderBreakdown("by-agent", "agent", view);
   renderBreakdown("by-map", "map", view);
-  renderLog(view);
-  renderInsights(view);
+  renderLog(all);
+  renderInsights(all);
   renderBackupNote();
   renderBackLink();
   renderCmpFavorites();

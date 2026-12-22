@@ -124,10 +124,17 @@ try { var p = localStorage.getItem("vt:theme") || "auto"; document.documentEleme
         <p id="page-title" class="page-title" aria-hidden="true">Overview</p>
         <p id="status" role="status" aria-live="polite"></p>
       </div>
+      <div class="scope-filters">
+      <label for="period-filter"><span class="mode-label">Time</span>
+        <select id="period-filter" aria-label="Time period for Overview and Performance"></select>
+      </label>
       <label for="mode-filter"><span class="mode-label">Game mode</span>
         <select id="mode-filter" aria-label="Game mode for all tabs"><option value="all">All game modes</option></select>
       </label>
+      </div>
     </div>
+
+    <div id="period-empty" class="note" hidden><span id="period-empty-text"></span> <button id="period-reset" class="quiet small" type="button">Show all time</button></div>
 
     <div id="backup-note" class="note backup" hidden>
       <span>It has been a while since your last backup. Your history is saved only in this browser.</span>
@@ -467,6 +474,9 @@ try { var p = localStorage.getItem("vt:theme") || "auto"; document.documentEleme
 <script src="store.js"></script>
 <script src="enhancements.js"></script>
 <script src="review.js"></script>
+<script src="storage.js"></script>
+<script src="period.js"></script>
 <script src="script.js"></script>
+<script src="back.js"></script>
 </body>
 </html>
