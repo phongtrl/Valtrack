@@ -142,6 +142,12 @@ try { var p = localStorage.getItem("vt:theme") || "auto"; document.documentEleme
     </div>
     <!-- Overview: the numbers that matter at a glance -->
     <div id="tab-overview" class="panel stack" role="tabpanel" aria-labelledby="tabbtn-overview">
+      <section id="since-last" class="card pad since-last" aria-labelledby="since-last-title" hidden>
+        <div class="since-head"><h2 id="since-last-title">Since last time</h2><span id="since-last-count" class="muted"></span>
+          <button id="since-last-close" class="quiet small" type="button">Got it</button></div>
+        <div id="since-last-body"></div>
+      </section>
+
       <section class="rank-hero card" id="rank-panel" aria-label="Competitive rank">
         <div class="rank-main">
           <div class="rank-top">
@@ -156,6 +162,11 @@ try { var p = localStorage.getItem("vt:theme") || "auto"; document.documentEleme
           </div>
         </div>
         <button id="rank-spark" class="rank-spark" type="button" hidden></button>
+      </section>
+
+      <section id="advice" class="card pad advice" aria-labelledby="advice-title" hidden>
+        <div><h2 id="advice-title" class="label">Work on this</h2><p id="advice-text"></p></div>
+        <button id="advice-open" class="quiet small" type="button"></button>
       </section>
 
       <div class="two">
@@ -431,6 +442,7 @@ try { var p = localStorage.getItem("vt:theme") || "auto"; document.documentEleme
         <details><summary>What do ACS, ADR, HS%, FB and FD mean?</summary><p>ACS is your average combat score per round, ADR your average damage per round, and HS% the share of your shots that hit the head. FB and FD are first bloods and first deaths: who got the first kill, or died first, in a round.</p></details>
         <details><summary>How are the rank goal and catch-up estimates calculated?</summary><p>Valtrack replays the climb 1,500 times. Each game is a win with the win rate shown, worth one of the wins you actually got in your recent ranked games, or a loss worth one of your usual losses. With no history it assumes about 14 to 26 RR per game. You see the median number of games and how many games cover 80% of the runs. It is still an estimate: hidden rating, win streaks and demotion protection are not modelled, and Immortal and Radiant are approximated.</p></details>
         <details><summary>What happens when I open another player's profile?</summary><p>Valtrack loads their matches and rank the same way as yours, and saves them in this browser. Use the "Back to" link above the name, or the Account menu, to return. While you look at them, Compare and Rank goal treat them as the main player.</p></details>
+        <details><summary>How does Valtrack choose what I should work on?</summary><p>It compares your rounds on each map and side with your other maps, each agent with your other agents, and your opening duels with an even split. The biggest gap is shown, but only when there are enough rounds or games behind it that luck is unlikely to be the whole reason. If nothing stands out, nothing is shown. It follows the time and game mode you have chosen.</p></details>
         <details><summary>How are the weapon statistics calculated?</summary><p>Kills and deaths per weapon come from the kill feed of each match. Rounds, damage per round (ADR) and headshot percentage are counted in the rounds where you bought that weapon, so a gun you picked up mid-round is only partly included. Kills per round is the quick measure of impact. Weapon data is saved for matches fetched with this version, so press refresh to load your latest ones.</p></details>
         <details><summary>How are sides, economy and opening duels worked out?</summary><p>Sides come from who planted or defused the spike in each round, since the sides swap after round 12. Buy types come from your team's average loadout value at the start of the round. Opening duels use the first kill of each round, and a trade is a kill on your killer within 5 seconds. Matches where the data is missing are left out. Press refresh to load these for your latest matches.</p></details>
         <details><summary>How are clutches, ability use and the tilt check worked out?</summary><p>A clutch starts when you are the last one alive on your team against at least one enemy, and counts as won if you survive and your team takes the round. Ability use is the number of casts per round for each agent, and the rounds won with little or lots of utility when the data has it per round. The tilt check compares your win rate after a win with your win rate after a loss within the same session, and by game number and time of day, using the matches you have saved. Small samples can mislead.</p></details>
@@ -485,6 +497,7 @@ try { var p = localStorage.getItem("vt:theme") || "auto"; document.documentEleme
 <script src="enhancements.js"></script>
 <script src="review.js"></script>
 <script src="focus.js"></script>
+<script src="coach.js"></script>
 <script src="storage.js"></script>
 <script src="period.js"></script>
 <script src="script.js"></script>

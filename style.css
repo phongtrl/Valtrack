@@ -851,3 +851,16 @@ dialog p { margin-bottom: 18px; }
 .focus-match small { display: block; font-size: .8rem; color: var(--muted); }
 .focus-match > :nth-child(n + 2) { text-align: right; font-variant-numeric: tabular-nums; }
 @media (max-width: 640px) { #focus .sheet-head { flex-direction: row; align-items: center; } #focus .sheet-head > button { align-self: center; } }
+
+/* Overview: since last time, and one thing to work on */
+.since-head { display: flex; align-items: center; gap: 4px 12px; margin-bottom: 10px; }
+.since-head h2 { margin: 0; }
+.since-head span { font-size: .86rem; }
+.since-head button { margin-left: auto; }
+.advice { display: flex; align-items: center; justify-content: space-between; gap: 14px 24px; }
+.advice p { margin: 4px 0 0; text-wrap: pretty; }
+.advice button { flex: none; }
+#tab-overview .two:has(> section[hidden]) { grid-template-columns: 1fr; }
+@media (max-width: 640px) { .advice { flex-direction: column; align-items: flex-start; } }
+.since-head h2, .since-head button { white-space: nowrap; }
+@media (max-width: 360px) { .since-head span { display: none; } }

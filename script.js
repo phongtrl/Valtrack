@@ -135,6 +135,7 @@ function init() {
   bindEvents();
   bindPeriod();
   bindFocus();
+  bindCoach();
   showTab(store.get(KEY_TAB) || "overview");
 
   let saved = null;
@@ -1009,6 +1010,7 @@ function showTab(name, focus = false) {
   });
   store.set(KEY_TAB, name);
   $("page-title").textContent = $("tabbtn-" + name).textContent.trim();
+  if (name === "overview" && account && matchesReady) renderReturn(scope());
   if (name === "friends") onFriendsTab();
   if (name === "performance") showPerformance(store.get("vt:performance-view") || "maps");
   if (shopTimer) { clearInterval(shopTimer); shopTimer = null; }
@@ -1288,6 +1290,8 @@ function render() {
   renderBreakdown("by-map", "map", view);
   renderLog(all);
   renderInsights(all);
+  renderReturn(all);
+  renderAdvice(view);
   if ($("focus").open) renderFocus();
   renderBackupNote();
   renderBackLink();

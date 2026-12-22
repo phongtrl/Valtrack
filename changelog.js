@@ -1,5 +1,9 @@
 /* Version history, newest first. Add a new entry at the top for every update. */
 const RELEASES = [
+  { version: "5.4", title: "Since last time", items: [
+    "Refresh after playing, and Overview shows your record, RR and best match since your last visit.",
+    "\"Work on this\" points to your clearest weak spot, and only when there are enough rounds or games behind it.",
+  ] },
   { version: "5.3", title: "Agent and map pages", items: [
     "Tap an agent or a map in Performance or Highlights to see its win rate, sides, weapons and recent matches in one place.",
     "Each page compares with your overall numbers and follows the time and game mode you have chosen.",
