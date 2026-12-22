@@ -1,5 +1,8 @@
 /* Version history, newest first. Add a new entry at the top for every update. */
 const RELEASES = [
+  { version: "4.18", title: "Rank protection", items: [
+    "The current rank card shows how many rank shields you have left, and what your next loss at 0 RR would do.",
+  ] },
   { version: "4.17", title: "App updates", items: [
     "Valtrack tells you when a new version is ready, shows what is new and updates with one tap. Your matches and settings are kept.",
     "Check for updates yourself under Account. After an update, a short message links to the release notes.",

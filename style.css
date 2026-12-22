@@ -588,6 +588,12 @@ dialog p { margin-bottom: 18px; }
 .match-row > td:first-child { box-shadow: inset 3px 0 var(--match-marker); padding-left: 12px; }
 .match-location small { display: block; }
 .match-row [data-label="RR"], .match-row [data-label="Score"] { min-width: 5.5rem; font-variant-numeric: tabular-nums; }
+.rank-shields { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); }
+.shield-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: .86rem; }
+.shield-row b { font-weight: 500; }
+.shield-icons { display: inline-flex; gap: 3px; }
+.shield { fill: none; stroke: var(--line-strong); stroke-width: 1.8; stroke-linejoin: round; }
+.shield.on { fill: var(--wood); stroke: var(--wood); }
 .match-rank { display: inline-flex; align-items: center; gap: 8px; }
 .match-rank-text { display: flex; flex-direction: column; line-height: 1.3; }
 .rank-move { display: inline-flex; align-items: center; gap: 4px; font-size: .76rem; font-weight: 500; white-space: nowrap; }
@@ -604,8 +610,7 @@ dialog p { margin-bottom: 18px; }
 @media (max-width: 640px) {
   .rank-panel { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .rank-card { padding: 12px; gap: 8px; }
-  .rank-card:has(#rank-peak) { grid-column: 1 / -1; }
-  .rank-card:has(#rank-rr) { grid-column: 2; grid-row: 1; }
+  .rank-card:has(#rank-current) { grid-column: 1 / -1; }
   #log .match-row { grid-template-columns: repeat(3, minmax(0, 1fr)); border-inline-start: 3px solid var(--match-marker); }
   .match-row > td:first-child { box-shadow: none; padding-left: 0; }
   .match-row [data-label="Result"] { grid-area: 1 / 1; }

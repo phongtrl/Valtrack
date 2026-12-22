@@ -628,6 +628,37 @@ async function fetchMmr(name, tag, region, force = false, maxAge = FRESH_MS) {
   });
 }
 
+const MAX_SHIELDS = 2;
+const SHIELD_PATH = "M12 3l7 2.6v5.6c0 4.4-2.9 7.6-7 9.8-4.1-2.2-7-5.4-7-9.8V5.6z";
+
+// Rank shields exist only in the first tier of a rank, and are used one at a time by losing at 0 RR.
+function renderShields(current) {
+  const box = $("rank-shields");
+  box.replaceChildren();
+  const idx = current ? rankIndex(current.tier?.name) : null;
+  box.hidden = idx === null || idx === 0 || idx === 24; // unranked, Iron 1 (nothing below) and Radiant (no shields)
+  if (box.hidden) return;
+  const atZero = Number(current.rr) === 0;
+  if (idx % 3 !== 0) {
+    box.append(el("small", atZero ? "r-loss" : "", atZero ? "No rank protection. The next loss deranks you." : "No rank protection in this tier"));
+    return;
+  }
+  const raw = current.rank_protection_shields;
+  if (!Number.isInteger(raw)) {
+    box.append(el("small", "", "Rank protection count unavailable"));
+    return;
+  }
+  const left = Math.min(MAX_SHIELDS, Math.max(0, raw));
+  const row = el("span", "shield-row");
+  const icons = el("span", "shield-icons");
+  icons.innerHTML = Array.from({ length: MAX_SHIELDS }, (_, i) => `<svg class="shield${i < left ? " on" : ""}" viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="${SHIELD_PATH}"/></svg>`).join("");
+  row.append(icons, el("b", "", `${left} of ${MAX_SHIELDS} shields left`));
+  const note = left === 0
+    ? (atZero ? "The next loss deranks you." : "A loss at 0 RR deranks you.")
+    : (atZero ? "The next loss uses one." : "A loss at 0 RR uses one.");
+  box.append(row, el("small", left === 0 && atZero ? "r-loss" : "", note));
+}
+
 async function fetchRankStats(force = false, maxAge = FRESH_MS) {
   const owner = account;
   setDataState("rank", "loading");
@@ -640,6 +671,7 @@ async function fetchRankStats(force = false, maxAge = FRESH_MS) {
   currentNode.textContent = "Loading…";
   peakNode.textContent = "Loading…";
   rrNode.textContent = "—";
+  renderShields(null);
   $("rank-current-season").textContent = "Competitive";
   $("rank-peak-season").textContent = "All-time peak reported by API";
   $("rank-rr-note").textContent = "Ranked rating";
@@ -661,6 +693,7 @@ async function fetchRankStats(force = false, maxAge = FRESH_MS) {
     $("rank-current-icon").replaceChildren(rankBadge(currentTier, 40));
     $("rank-peak-icon").replaceChildren(rankBadge(peakTier, 40));
     rrNode.textContent = Number.isFinite(Number(current.rr)) ? String(current.rr) : "—";
+    renderShields(current);
     const idx = rankIndex(currentTier);
     rankNow = idx === null ? null : { name: currentTier, rr: Number(current.rr) || 0, score: idx * 100 + (Number(current.rr) || 0) };
     if (peak.season?.short || peak.season?.id) {
