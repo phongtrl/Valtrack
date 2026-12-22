@@ -86,8 +86,11 @@ try { var p = localStorage.getItem("vt:theme") || "auto"; document.documentEleme
               <p id="switch-error" class="error" role="alert"></p>
               <p class="hint">Only add players who have agreed that you can look up their match data.</p>
               <p class="menu-heading">Help</p>
-            <button class="quiet small" type="button" data-open-help>How to use &amp; FAQ</button>
-            <button id="update-menu" class="quiet small" type="button">Check for updates</button>
+            <div class="help-row">
+              <button class="quiet small" type="button" data-open-help>How to use &amp; FAQ</button>
+              <button id="update-menu" class="quiet update-icon" type="button" aria-label="Check for updates" title="Check for updates"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path class="update-arrow" d="M12 4v10M8 10.5l4 4 4-4"/><path class="update-tray" d="M5 16v2.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V16"/><path class="update-done" d="M6.5 12.5l4 4 7.5-8.5"/></svg></button>
+              <small id="update-menu-note" class="muted" role="status"></small>
+            </div>
             <p class="menu-heading">Data on this device</p>
               <p id="backup-info" class="hint"></p>
               <div class="menu-row">
@@ -383,7 +386,7 @@ try { var p = localStorage.getItem("vt:theme") || "auto"; document.documentEleme
     </div>
     <div class="update-panel">
       <span id="update-status" role="status"></span>
-      <button id="update-check" class="quiet small" type="button">Check for updates</button>
+      <button id="update-check" class="quiet update-icon" type="button" aria-label="Check for updates" title="Check for updates"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path class="update-arrow" d="M12 4v10M8 10.5l4 4 4-4"/><path class="update-tray" d="M5 16v2.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V16"/><path class="update-done" d="M6.5 12.5l4 4 7.5-8.5"/></svg></button>
       <button id="update-now" class="small" type="button" hidden>Update now</button>
     </div>
     <div id="changelog-body"></div>
@@ -432,7 +435,7 @@ try { var p = localStorage.getItem("vt:theme") || "auto"; document.documentEleme
         <details><summary>Why are older matches missing player details?</summary><p>Player details and rounds are only saved for matches fetched with the latest version. Open the match and press Load match details or Load rounds to fetch that one match.</p></details>
         <details><summary>How are draws counted?</summary><p>A tied score is shown as a draw. It counts as neither a win nor a loss.</p></details>
         <details><summary>What is rank protection?</summary><p>In the first tier of a rank, such as Gold 1, Valorant gives you two rank shields. Losing a match at 0 RR uses one instead of deranking you, so without shields left the next loss at 0 RR takes you down. You get two new shields only when you enter a first tier again, by ranking up or down. Tiers 2 and 3 have no shields, and Iron 1 is the lowest rank. The count comes from your latest rank refresh.</p></details>
-        <details><summary>How do I get new versions?</summary><p>Valtrack looks for a new version when you open it and now and then while it is open. When there is one, a message shows what is new and lets you update right away. You can also choose Check for updates under Account. Updating keeps your matches, favorites and settings.</p></details>
+        <details><summary>How do I get new versions?</summary><p>Valtrack looks for a new version when you open it and now and then while it is open. When there is one, a message shows what is new and lets you update right away. You can also press the download symbol under Account to check right away. Updating keeps your matches, favorites and settings.</p></details>
         <details><summary>Can I install Valtrack as an app?</summary><p>Yes, when you open it from a web address or localhost. Use your browser's Install or Add to Home Screen option. It then opens like an app and shows your saved data offline.</p></details>
       </div>
     </div>

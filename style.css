@@ -401,6 +401,17 @@ dialog .tl-load p { margin: 0; }
 /* ---------- Version history ---------- */
 .update-panel { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin-bottom: 18px; padding: 12px 14px; font-size: .9rem; background: var(--paper); border: 1px solid var(--line); border-radius: 8px; }
 .toast[hidden] { display: none; }
+.help-row { display: flex; align-items: center; gap: 8px; }
+.help-row > .small { flex: none; white-space: nowrap; }
+#update-menu-note { line-height: 1.2; }
+.update-icon { position: relative; flex: none; width: 34px; height: 34px; min-height: 0; padding: 0; }
+.update-icon:disabled { opacity: 1; }
+.update-done { opacity: 0; }
+.update-icon.done .update-arrow, .update-icon.done .update-tray { opacity: 0; }
+.update-icon.done .update-done { opacity: 1; stroke: var(--win); }
+.update-icon.checking .update-arrow { animation: update-drop .9s ease-in-out infinite; }
+.update-icon.available::after { content: ""; position: absolute; top: 5px; right: 5px; width: 7px; height: 7px; background: var(--wood); border-radius: 50%; }
+@keyframes update-drop { 0% { opacity: 0; transform: translateY(-5px); } 45%, 60% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(4px); } }
 .release { padding: 14px 0; border-top: 1px solid var(--line); }
 .release:first-child { border-top: 0; padding-top: 0; }
 .release h3 { display: flex; align-items: baseline; gap: 10px; font-size: 1.05rem; }
@@ -510,6 +521,7 @@ dialog p { margin-bottom: 18px; }
 
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }
+  .update-icon.checking .update-arrow { animation: update-drop 1.6s ease-in-out infinite !important; }
   .tool.is-loading .refresh { animation: spin 1.6s linear infinite !important; } /* a loading spinner is feedback, so it stays, only slower */
   /* the logo draws in place without moving across the screen, so it stays too, without the pulse */
   .splash-line { animation: splash-draw .7s cubic-bezier(.6, 0, .3, 1) both !important; }

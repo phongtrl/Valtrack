@@ -26,14 +26,43 @@ async function fetchReleases() {
 async function checkForUpdate(manual = false) {
   if (!manual && Date.now() - updateCheckedAt < UPDATE_EVERY) return;
   updateCheckedAt = Date.now();
-  if (manual) $("update-status").textContent = "Checking…";
+  if (manual) {
+    updateDismissed = ""; // asking again also brings back an update you put off
+    $("update-status").textContent = "Checking…";
+    setUpdateIcons("checking");
+    $("update-menu-note").textContent = "";
+  }
   try {
-    const list = await fetchReleases();
+    const [list] = await Promise.all([fetchReleases(), manual && new Promise((r) => setTimeout(r, 900))]); // long enough to see the symbol move
     newReleases = list.filter((r) => isNewerVersion(r.version, RELEASES[0].version));
     renderUpdate();
+    if (manual) reportCheck(newReleases.length ? "" : "done", newReleases.length ? "" : "Up to date");
   } catch (e) {
-    if (manual) $("update-status").textContent = "Couldn't check for updates. Check your connection and try again.";
+    if (!manual) return;
+    const message = "Couldn't check for updates. Check your connection and try again.";
+    $("update-status").textContent = message;
+    reportCheck("", "Couldn't check");
   }
+}
+
+// state: "checking" moves the arrow, "done" shows a tick for a moment, "" is the normal symbol.
+function setUpdateIcons(state) {
+  document.querySelectorAll(".update-icon").forEach((b) => {
+    b.classList.toggle("checking", state === "checking");
+    b.classList.toggle("done", state === "done");
+    b.disabled = state === "checking";
+    b.setAttribute("aria-busy", String(state === "checking"));
+  });
+}
+
+function reportCheck(state, message) {
+  setUpdateIcons(state);
+  $("update-menu-note").textContent = message;
+  setTimeout(() => {
+    if ($("update-menu").classList.contains("checking")) return; // a new check has started
+    setUpdateIcons("");
+    $("update-menu-note").textContent = "";
+  }, 3000);
 }
 
 function releaseEl(r, tag) {
@@ -54,6 +83,7 @@ function renderUpdate() {
     : `You have the newest version, ${RELEASES[0].version}.`;
   $("update-now").hidden = !next;
   $("update-check").hidden = !!next;
+  $("update-menu").classList.toggle("available", !!next);
   $("changelog-body").replaceChildren(
     ...newReleases.map((r) => releaseEl(r, "New")),
     ...RELEASES.map((r, i) => releaseEl(r, i === 0 ? "Installed" : ""))
@@ -61,7 +91,7 @@ function renderUpdate() {
   document.querySelectorAll("[data-open-changelog]").forEach((b) => {
     b.textContent = next ? `Update to v${next.version}` : `Version history (v${RELEASES[0].version})`;
   });
-  if (next && next.version !== updateDismissed) showUpdateToast(`Valtrack ${next.version} is ready: ${next.title}`, true);
+  if (next && next.version !== updateDismissed && !$("changelog").open) showUpdateToast(`Valtrack ${next.version} is ready: ${next.title}`, true);
 }
 
 function showUpdateToast(text, canUpdate) {
@@ -127,7 +157,7 @@ function bindUpdates() {
   document.querySelectorAll("[data-open-changelog]").forEach((b) => b.addEventListener("click", openChangelog));
   $("changelog-close").addEventListener("click", () => dialog.close());
   dialog.addEventListener("click", (e) => { if (e.target === dialog) dialog.close(); });
-  $("update-menu").addEventListener("click", () => { openChangelog(); checkForUpdate(true); });
+  $("update-menu").addEventListener("click", () => { $("update-toast").hidden = true; checkForUpdate(true); });
   $("update-check").addEventListener("click", () => checkForUpdate(true));
   $("update-now").addEventListener("click", applyUpdate);
   $("update-toast-now").addEventListener("click", applyUpdate);

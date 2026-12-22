@@ -1,5 +1,8 @@
 /* Version history, newest first. Add a new entry at the top for every update. */
 const RELEASES = [
+  { version: "4.19", title: "A simpler update check", items: [
+    "Checking for updates is now a small symbol under Account and in the version history. The arrow moves while it checks, and a tick shows when you have the newest version.",
+  ] },
   { version: "4.18", title: "Rank protection", items: [
     "The current rank card shows how many rank shields you have left, and what your next loss at 0 RR would do.",
   ] },
