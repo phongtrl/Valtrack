@@ -1037,7 +1037,7 @@ function bindEvents() {
   bindTabs();
   bindMatchDetail();
   bindHelp();
-  bindChangelog();
+  bindUpdates();
   bindInsights();
   $("back-link").addEventListener("click", () => {
     const home = previousAccount;
@@ -1914,26 +1914,6 @@ function roundDetailEls(m, i, myTeam) {
     feed.append(li);
   });
   return [head, chips, events.length ? feed : el("p", "empty", "No kills recorded for this round.")];
-}
-
-function bindChangelog() {
-  const dialog = $("changelog");
-  const body = $("changelog-body");
-  RELEASES.forEach((r, i) => {
-    const entry = el("article", "release" + (i === 0 ? " current" : ""));
-    const title = el("h3");
-    title.append(el("span", "ver", "v" + r.version), document.createTextNode(r.title));
-    const list = el("ul");
-    r.items.forEach((text) => list.append(el("li", "", text)));
-    entry.append(title, list);
-    body.append(entry);
-  });
-  document.querySelectorAll("[data-open-changelog]").forEach((b) => {
-    b.textContent = `Version history (v${RELEASES[0].version})`;
-    b.addEventListener("click", () => { dialog.showModal(); dialog.scrollTop = 0; });
-  });
-  $("changelog-close").addEventListener("click", () => dialog.close());
-  dialog.addEventListener("click", (e) => { if (e.target === dialog) dialog.close(); });
 }
 
 function bindHelp() {

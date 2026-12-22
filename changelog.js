@@ -1,5 +1,9 @@
 /* Version history, newest first. Add a new entry at the top for every update. */
 const RELEASES = [
+  { version: "4.17", title: "App updates", items: [
+    "Valtrack tells you when a new version is ready, shows what is new and updates with one tap. Your matches and settings are kept.",
+    "Check for updates yourself under Account. After an update, a short message links to the release notes.",
+  ] },
   { version: "4.16", title: "Rank in the match log", items: [
     "Each competitive match shows the rank it left you at, and matches where you ranked up or down are marked. Match Details shows the same, with your RR after the match.",
   ] },
