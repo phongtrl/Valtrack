@@ -103,7 +103,6 @@ function showUpdateToast(text, canUpdate) {
 
 function openChangelog() {
   closeAccountMenu();
-  setNav(false);
   $("update-toast").hidden = true;
   const dialog = $("changelog");
   if (!dialog.open) dialog.showModal();

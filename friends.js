@@ -131,8 +131,8 @@ function renderFriends() {
     cells: [
       ["Rank", d.error || d.tierName || "—"],
       ["RR", d.score === null || d.score === undefined ? "—" : d.rr],
-      ["Win rate, last 10 ranked", d.form && d.form.n ? `${pct(d.form.winRate)} (${d.form.n})` : "—"],
-      ["K/D, last 10 ranked", d.form && d.form.n ? d.form.kd.toFixed(2) : "—"],
+      ["Win rate", d.form && d.form.n ? `${pct(d.form.winRate)} (${d.form.n})` : "—"],
+      ["K/D", d.form && d.form.n ? d.form.kd.toFixed(2) : "—"],
     ],
   })), colsFor(4)));
 }

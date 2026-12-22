@@ -67,7 +67,7 @@ function renderSession(view) {
   const today = localDay(Date.now());
   const played = view.filter((m) => localDay(matchTime(m)) === today);
   if (!played.length) {
-    box.append(el("p", "muted", view.length ? `No matches today. Last played ${view[0].date}.` : "No matches yet."));
+    box.append(el("p", "muted", view.length ? `No matches today. Last played ${shortDate(view[0].date)}.` : "No matches yet."));
   } else {
     const s = summarize(played);
     const competitive = played.filter((m) => /compet/i.test(m.mode));
@@ -79,11 +79,11 @@ function renderSession(view) {
     const best = played.reduce((top, match) => match.acs > top.acs ? match : top);
     const bestLine = `${best.agent} on ${best.map} · ${best.acs} ACS`;
     const line = el("div", "session-main");
-    line.append(el("b", "", record), el("span", "", `K/D ${s.kd.toFixed(2)}`), el("span", "", `ACS ${Math.round(s.acs)}`), el("span", "", rr));
+    line.append(el("b", "", record), el("span", "", `K/D ${s.kd.toFixed(2)}`), el("span", "", `ACS ${Math.round(s.acs)}`), el("span", changes.length ? rrClass(net) : "", rr));
     const review = el("button", "link", bestLine);
     review.type = "button";
     review.addEventListener("click", () => openMatch(best.id));
-    const bestMatch = el("p", "hint", "Best match by ACS · ");
+    const bestMatch = el("p", "hint", "Best match: ");
     bestMatch.append(review);
     const privacy = el("label", "consent");
     const includeId = el("input");
@@ -97,7 +97,11 @@ function renderSession(view) {
       const player = includeId.checked ? `${account.name}#${account.tag}` : "";
       downloadSessionCard({ today, record, rr, coverage, bestLine, player, mode: $("mode-filter").selectedOptions[0].textContent }, status);
     });
-    box.append(line, el("p", "hint", coverage), bestMatch, privacy, save, status);
+    const share = el("details", "share-recap");
+    share.append(el("summary", "", "Share recap"), privacy, save, status);
+    box.append(line);
+    if (changes.length < competitive.length) box.append(el("p", "hint", coverage));
+    box.append(bestMatch, share);
   }
   let streak = 0;
   while (streak < view.length && view[streak].result === view[0].result) streak++;
@@ -332,7 +336,32 @@ function renderCharts(view) {
   );
 }
 
+// The last ranked games as a small curve on Overview. Tapping it opens the full chart.
+function renderRankSpark() {
+  const box = $("rank-spark");
+  const data = [...rrHistory].filter((h) => h.score !== null).slice(0, 20).reverse();
+  box.hidden = data.length < 3;
+  if (box.hidden) return;
+  const W = 320, H = 92, P = 7;
+  const scores = data.map((h) => h.score);
+  const lo = Math.min(...scores), hi = Math.max(...scores);
+  const pts = scores.map((v, i) => [P + (i * (W - 2 * P)) / (scores.length - 1), P + (1 - (v - lo) / (hi - lo || 1)) * (H - 2 * P)]);
+  const curve = smoothPath(pts);
+  const net = scores[scores.length - 1] - scores[0];
+  const label = `${net > 0 ? "+" : ""}${net} RR`;
+  const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}`, "aria-hidden": "true" });
+  svgEl("path", { class: "chart-area", d: `${curve} L${W - P},${H} L${P},${H} Z` }, svg);
+  svgEl("path", { class: "chart-trend", d: curve }, svg);
+  const end = pts[pts.length - 1];
+  svgEl("circle", { class: "spark-dot", cx: end[0], cy: end[1], r: 4.5 }, svg);
+  const head = el("span", "spark-head");
+  head.append(el("span", "", `Last ${data.length} ranked games`), el("b", rrClass(net), label));
+  box.replaceChildren(head, svg);
+  box.setAttribute("aria-label", `Rank history: ${label} over your last ${data.length} ranked games. Open the full chart.`);
+}
+
 function renderRrChart() {
+  renderRankSpark();
   const box = $("rr-chart");
   box.replaceChildren();
   const data = [...rrHistory].reverse().filter((h) => h.score !== null);
@@ -858,6 +887,7 @@ function renderGoal() {
 }
 
 function bindInsights() {
+  $("rank-spark").addEventListener("click", () => { showTab("progress"); $("rr-chart").scrollIntoView({ block: "center" }); });
   document.addEventListener("pointerdown", (e) => {
     if (!e.target.closest(".chart-point")) {
       document.querySelectorAll(".chart-bubble.show").forEach((b) => b.classList.remove("show"));

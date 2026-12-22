@@ -1,5 +1,11 @@
 /* Version history, newest first. Add a new entry at the top for every update. */
 const RELEASES = [
+  { version: "5.0", title: "A real app feel", items: [
+    "Phones and tablets: the five sections sit in a bar at the bottom, your profile opens as a sheet, and you can pull down to fetch your latest matches.",
+    "Overview: one rank card with your RR, the way to the next rank and a curve of your last ranked games.",
+    "Matches: grouped by day with that day's record and RR, and compact rows on phones.",
+    "Match Details starts with the scoreboard. On phones, select a player to see every number.",
+  ] },
   { version: "4.19", title: "A simpler update check", items: [
     "Checking for updates is now a small symbol under Account and in the version history. The arrow moves while it checks, and a tick shows when you have the newest version.",
   ] },

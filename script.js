@@ -180,6 +180,7 @@ function openAccount(acc) {
   $("welcome").hidden = true;
   $("app").hidden = false;
   $("who").replaceChildren(document.createTextNode(account.name), el("small", "", "#" + account.tag));
+  $("change-name").replaceChildren(document.createTextNode(account.name), el("small", "", "#" + account.tag));
   setStatus(matches.length ? "" : "No matches saved yet. Press Fetch latest to load them.");
   updateFavoriteButton();
   renderFavorites();
@@ -631,6 +632,16 @@ async function fetchMmr(name, tag, region, force = false, maxAge = FRESH_MS) {
 const MAX_SHIELDS = 2;
 const SHIELD_PATH = "M12 3l7 2.6v5.6c0 4.4-2.9 7.6-7 9.8-4.1-2.2-7-5.4-7-9.8V5.6z";
 
+// How far through the current rank you are. Immortal and Radiant have no fixed 100 RR steps, so they show no bar.
+function renderRankProgress(current) {
+  const idx = current ? rankIndex(current.tier?.name) : null;
+  const rr = Number(current?.rr);
+  $("rank-progress").hidden = idx === null || idx >= 21 || !Number.isFinite(rr);
+  if ($("rank-progress").hidden) return;
+  $("rank-fill").style.width = `${Math.min(100, Math.max(0, rr))}%`;
+  $("rank-next").textContent = `${Math.max(0, 100 - rr)} RR to ${rankNameAt(idx + 1)}`;
+}
+
 // Rank shields exist only in the first tier of a rank, and are used one at a time by losing at 0 RR.
 function renderShields(current) {
   const box = $("rank-shields");
@@ -672,8 +683,9 @@ async function fetchRankStats(force = false, maxAge = FRESH_MS) {
   peakNode.textContent = "Loading…";
   rrNode.textContent = "—";
   renderShields(null);
-  $("rank-current-season").textContent = "Competitive";
-  $("rank-peak-season").textContent = "All-time peak reported by API";
+  $("rank-current-season").textContent = "";
+  $("rank-peak-season").textContent = "";
+  renderRankProgress(null);
   $("rank-rr-note").textContent = "Ranked rating";
   try {
     const cachedRank = savedCopy(`mmr:${lower(owner.name)}#${lower(owner.tag)}`);
@@ -690,14 +702,15 @@ async function fetchRankStats(force = false, maxAge = FRESH_MS) {
     const peakTier = peak.tier?.name || peak.tier?.name_short || "Unavailable";
     currentNode.textContent = currentTier;
     peakNode.textContent = peakTier;
-    $("rank-current-icon").replaceChildren(rankBadge(currentTier, 40));
-    $("rank-peak-icon").replaceChildren(rankBadge(peakTier, 40));
+    $("rank-current-icon").replaceChildren(rankBadge(currentTier, 52));
+    $("rank-peak-icon").replaceChildren(rankBadge(peakTier, 20));
     rrNode.textContent = Number.isFinite(Number(current.rr)) ? String(current.rr) : "—";
     renderShields(current);
+    renderRankProgress(current);
     const idx = rankIndex(currentTier);
     rankNow = idx === null ? null : { name: currentTier, rr: Number(current.rr) || 0, score: idx * 100 + (Number(current.rr) || 0) };
     if (peak.season?.short || peak.season?.id) {
-      $("rank-peak-season").textContent = `Peak season: ${peak.season.short || peak.season.id}`;
+      $("rank-peak-season").textContent = String(peak.season.short || peak.season.id).replace(/^e(\d+)a(\d+)$/i, "Episode $1, act $2");
     }
     if (Number.isFinite(Number(current.last_change))) {
       const change = Number(current.last_change);
@@ -712,7 +725,7 @@ async function fetchRankStats(force = false, maxAge = FRESH_MS) {
     peakNode.textContent = "Unavailable";
     rrNode.textContent = "—";
     $("rank-current-season").textContent = "Could not load competitive rank";
-    $("rank-peak-season").textContent = "Check API key or account availability";
+    $("rank-peak-season").textContent = "";
     $("rank-rr-note").textContent = "Could not load RR";
     rankNow = null;
     console.warn("Could not fetch Valorant rank stats:", err);
@@ -994,29 +1007,36 @@ function showTab(name, focus = false) {
     if (on && focus) button.focus();
   });
   store.set(KEY_TAB, name);
+  $("page-title").textContent = $("tabbtn-" + name).textContent.trim();
   if (name === "friends") onFriendsTab();
   if (name === "performance") showPerformance(store.get("vt:performance-view") || "maps");
   if (shopTimer) { clearInterval(shopTimer); shopTimer = null; }
-  $("mode-filter").parentElement.hidden = name === "store";
+  $("mode-filter").parentElement.hidden = name === "store" || name === "friends"; // neither uses the game mode
   if (name === "store") onStoreTab();
 }
 
-// The phone menu (three bars). On wide screens the same markup is simply the top bar.
-function setNav(open) {
-  $("navbar").classList.toggle("open", open);
-  const toggle = $("nav-toggle");
-  toggle.setAttribute("aria-expanded", String(open));
-  toggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
-}
-
-function bindNavbar() {
-  $("nav-toggle").addEventListener("click", () => setNav(!$("navbar").classList.contains("open")));
-  $("navbar").addEventListener("click", (e) => {
-    if (e.target.closest("[data-tab]")) setNav(false); // picking a section closes the menu
-  });
-  document.addEventListener("click", (e) => { if (!e.target.closest(".navbar, #nav-toggle")) setNav(false); });
-  document.addEventListener("keydown", (e) => { if (e.key === "Escape") setNav(false); });
-  matchMedia("(min-width: 1081px)").addEventListener("change", (e) => { if (e.matches) setNav(false); });
+// Phones: pull down at the top of the page to fetch the latest matches, like other apps.
+function bindPull() {
+  const pull = $("pull");
+  let from = null, dy = 0;
+  const reset = () => { from = null; dy = 0; pull.classList.remove("ready"); pull.style.setProperty("--pull", "0px"); };
+  document.addEventListener("touchstart", (e) => {
+    const free = e.touches.length === 1 && window.scrollY <= 0 && !$("app").hidden && !document.querySelector("dialog[open]") && !e.target.closest(".menu, input, select, textarea");
+    from = free ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null;
+  }, { passive: true });
+  document.addEventListener("touchmove", (e) => {
+    if (!from) return;
+    const dx = e.touches[0].clientX - from.x;
+    dy = e.touches[0].clientY - from.y;
+    if (dy < 0 || Math.abs(dx) > dy || window.scrollY > 0) { dy = 0; pull.style.setProperty("--pull", "0px"); return; }
+    pull.style.setProperty("--pull", `${Math.min(84, dy * 0.45)}px`);
+    pull.classList.toggle("ready", dy > 130);
+  }, { passive: true });
+  document.addEventListener("touchend", () => {
+    if (from && dy > 130 && !$("sync").disabled) $("sync").click();
+    reset();
+  }, { passive: true });
+  document.addEventListener("touchcancel", reset, { passive: true });
 }
 
 function bindTabs() {
@@ -1088,7 +1108,7 @@ function bindEvents() {
     applyTheme();
   });
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", applyTheme);
-  bindNavbar();
+  bindPull();
   $("account-form").addEventListener("submit", (e) => {
     e.preventDefault();
     const acc = parseRiotId($("riot-name").value, $("riot-tag").value);
@@ -1377,12 +1397,39 @@ function rrClass(change) {
   return change === null ? "muted" : change > 0 ? "r-win" : change < 0 ? "r-loss" : "r-draw";
 }
 
+const clockTime = (m) => (m.startedAt ? new Date(matchTime(m)).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }) : "");
+
+function dayName(date) {
+  const today = localDay(Date.now());
+  if (date === today) return "Today";
+  if (date === localDay(Date.now() - DAY)) return "Yesterday";
+  const d = new Date(date + "T12:00:00");
+  return `${d.toLocaleDateString("en-GB", { weekday: "short" })} ${shortDate(date)}`;
+}
+
+// Heading above each day's matches: the record and the RR won or lost that day.
+function dayRow(date, list) {
+  const tr = el("tr", "day-row");
+  const th = el("th");
+  th.colSpan = 9;
+  th.scope = "colgroup";
+  const s = summarize(list);
+  const changes = list.map(matchRr).filter(Number.isFinite);
+  const net = changes.reduce((a, b) => a + b, 0);
+  const box = el("span", "day-line");
+  box.append(el("b", "", dayName(date)), el("span", "", `${s.wins} W · ${s.losses} L${s.draws ? ` · ${s.draws} D` : ""}`));
+  if (changes.length) box.append(el("span", rrClass(net), rrLabel(net)));
+  th.append(box);
+  tr.append(th);
+  return tr;
+}
+
 function renderLog(visibleMatches) {
   renderActiveMatchFilters();
   visibleMatches = filterMatchLog(visibleMatches);
   $("match-filter-note").textContent = matchFilters.since && matchFilters.until && matchFilters.since > matchFilters.until
     ? "Choose an end date on or after the start date."
-    : matchFilters.query.trim() ? "Player search covers matches with saved player details. Load Details for older matches to include their players." : "Filters apply to the match log and match navigation.";
+    : matchFilters.query.trim() ? "Player search covers matches with saved player details. Load Details for older matches to include their players." : "";
   const body = $("log");
   body.replaceChildren();
   $("log-empty").hidden = visibleMatches.length > 0;
@@ -1400,14 +1447,19 @@ function renderLog(visibleMatches) {
   const mode = $("mode-filter").value;
   const label = `${visibleMatches.length}${mode === "all" ? "" : " " + mode} ${visibleMatches.length === 1 ? "match" : "matches"}`;
   $("log-count").textContent = matches.length
-    ? `${label}${shown.length ? `, showing ${from + 1}–${from + shown.length}` : ""}. ${matches.length} saved on this device in all modes.`
+    ? `${label}${pages > 1 ? `, showing ${from + 1}–${from + shown.length}` : ""}`
     : "Your saved matches will appear here.";
+  let day = "";
   shown.forEach((m) => {
+    if (m.date !== day) {
+      day = m.date;
+      body.append(dayRow(day, visibleMatches.filter((x) => x.date === day)));
+    }
     const tr = el("tr", "match-row match-" + m.result);
     const change = matchRr(m);
     const kd = m.deaths ? m.kills / m.deaths : m.kills;
     [
-      ["Date", m.date], ["Mode", m.mode], ["Map / Agent", m.map, "match-location"],
+      ["Map / Agent", m.map, "match-location"],
       ["Result", m.result[0].toUpperCase() + m.result.slice(1), "r-" + m.result],
       ["RR", rrLabel(change), rrClass(change)],
       ["Rank", ""],
@@ -1416,7 +1468,7 @@ function renderLog(visibleMatches) {
       ["K/D", kd.toFixed(2)], ["ACS", m.acs],
     ].forEach(([label, value, cls]) => {
       const td = el("td", cls || "", String(value ?? ""));
-      if (label === "Map / Agent") td.append(el("small", "muted", m.agent));
+      if (label === "Map / Agent") td.append(el("small", "muted", [m.agent, clockTime(m), mode === "all" ? m.mode : ""].filter(Boolean).join(" · ")));
       if (label === "Rank") td.append(matchRankEl(matchRank(m)));
       td.dataset.label = label;
       tr.append(td);
@@ -1776,7 +1828,7 @@ function renderMatchDetail() {
   $("md-next").disabled = at < 0 || at >= list.length - 1;
   const stripScroll = dialog.querySelector(".tl-strip")?.scrollLeft || 0;
   $("md-title").textContent = `${m.map} · ${m.mode}`;
-  $("md-sub").textContent = `${m.date} · ${m.result[0].toUpperCase() + m.result.slice(1)} ${m.roundsWon} – ${m.roundsLost}`;
+  $("md-sub").textContent = `${dayName(m.date)}${m.startedAt ? " " + clockTime(m) : ""} · ${m.result[0].toUpperCase() + m.result.slice(1)} ${m.roundsWon} – ${m.roundsLost}`;
   const change = matchRr(m);
   if (/compet/i.test(m.mode)) {
     $("md-sub").append(document.createTextNode(" · "), el("span", rrClass(change), rrLabel(change)));
@@ -1797,13 +1849,13 @@ function renderMatchDetail() {
   const otherTeams = [...new Set(d.players.map((p) => p.team))].filter((t) => t !== myTeam);
   const timeline = timelineEl(m, myTeam);
   body.replaceChildren(
-    reviewMatchEl(m),
-    killMapEl(m, timeline),
     highlightsEl(d),
     teamEl(d, myTeam, "Your team"),
     ...otherTeams.map((t) => teamEl(d, t, "Opponents")),
     timeline,
-    duelsEl(d)
+    duelsEl(d),
+    killMapEl(m, timeline),
+    reviewMatchEl(m)
   );
   const strip = body.querySelector(".tl-strip");
   if (strip) strip.scrollLeft = stripScroll;
@@ -1953,7 +2005,6 @@ function bindHelp() {
   const dialog = $("help");
   document.querySelectorAll("[data-open-help]").forEach((b) => b.addEventListener("click", () => {
     closeAccountMenu();
-    setNav(false);
     dialog.showModal();
     dialog.scrollTop = 0;
   }));
