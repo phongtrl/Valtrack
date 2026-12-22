@@ -1,5 +1,8 @@
 /* Version history, newest first. Add a new entry at the top for every update. */
 const RELEASES = [
+  { version: "4.16", title: "Rank in the match log", items: [
+    "Each competitive match shows the rank it left you at, and matches where you ranked up or down are marked. Match Details shows the same, with your RR after the match.",
+  ] },
   { version: "4.15", title: "Performance in four views", items: [
     "Performance is split into Agents & maps, Combat, Team & economy and Progress, so each view stays short. Valtrack remembers the one you used last.",
   ] },

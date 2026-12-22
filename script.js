@@ -1292,6 +1292,50 @@ function matchRr(m) {
   return Number.isFinite(entry?.change) ? entry.change : null;
 }
 
+// The rank a competitive match left you at, and whether that match moved you up or down a rank.
+// Without saved rank history, falls back to the rank shown in the match itself, where a move can't be known.
+function matchRank(m) {
+  if (!/compet/i.test(m.mode)) return null;
+  const at = rrHistory.findIndex((h) => String(h.id) === String(m.id));
+  const before = m.details?.players.find(isMine)?.tier || "";
+  if (at < 0 || rankIndex(rrHistory[at].tier) === null) {
+    return rankIndex(before) === null ? null : { tier: before, rr: null, move: "" };
+  }
+  const { tier, rr, change } = rrHistory[at];
+  const now = rankIndex(tier);
+  const previous = rrHistory[at + 1];
+  const last = previous ? rankIndex(previous.tier) : null;
+  const start = rankIndex(before);
+  let move = "";
+  if (change > 0) {
+    // The history can have gaps, so an older entry only counts when its RR plus this win really crosses into the next rank.
+    const crossed = last !== null && last < now && previous.rr + change >= 100;
+    if (crossed || (start !== null && start < now) || (now > 0 && now <= 21 && rr < change)) move = "up";
+  } else if (change < 0) {
+    const dropped = last !== null && last > now && previous.rr + change <= 0;
+    if (dropped || (start !== null && start > now)) move = "down";
+  }
+  return { tier, rr, move };
+}
+
+function rankMoveEl(move) {
+  const tag = el("span", `rank-move ${move}`);
+  tag.innerHTML = `<svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true"><path d="${move === "up" ? "M2 8l4-4 4 4" : "M2 4l4 4 4-4"}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  tag.append(document.createTextNode(move === "up" ? "Rank up" : "Rank down"));
+  return tag;
+}
+
+function matchRankEl(rank) {
+  const box = el("span", "match-rank");
+  if (!rank) { box.append(el("span", "muted", "—")); return box; }
+  const text = el("span", "match-rank-text");
+  text.append(el("span", "", rank.tier));
+  if (rank.move) text.append(rankMoveEl(rank.move));
+  box.append(rankBadge(rank.tier, 20), text);
+  box.title = rank.rr === null ? `${rank.tier} in this match` : `${rank.tier}, ${rank.rr} RR after this match`;
+  return box;
+}
+
 function rrLabel(change) {
   return change === null ? "—" : `${change > 0 ? "+" : ""}${change} RR`;
 }
@@ -1333,12 +1377,14 @@ function renderLog(visibleMatches) {
       ["Date", m.date], ["Mode", m.mode], ["Map / Agent", m.map, "match-location"],
       ["Result", m.result[0].toUpperCase() + m.result.slice(1), "r-" + m.result],
       ["RR", rrLabel(change), rrClass(change)],
+      ["Rank", ""],
       ["Score", `${m.roundsWon} – ${m.roundsLost}`],
       ["K / D / A", `${m.kills} / ${m.deaths} / ${m.assists}`],
       ["K/D", kd.toFixed(2)], ["ACS", m.acs],
     ].forEach(([label, value, cls]) => {
       const td = el("td", cls || "", String(value ?? ""));
       if (label === "Map / Agent") td.append(el("small", "muted", m.agent));
+      if (label === "Rank") td.append(matchRankEl(matchRank(m)));
       td.dataset.label = label;
       tr.append(td);
     });
@@ -1701,6 +1747,11 @@ function renderMatchDetail() {
   const change = matchRr(m);
   if (/compet/i.test(m.mode)) {
     $("md-sub").append(document.createTextNode(" · "), el("span", rrClass(change), rrLabel(change)));
+    const rank = matchRank(m);
+    if (rank) {
+      $("md-sub").append(document.createTextNode(` · ${rank.tier}${rank.rr === null ? "" : `, ${rank.rr} RR after`}`));
+      if (rank.move) $("md-sub").append(document.createTextNode(" "), rankMoveEl(rank.move));
+    }
   }
   const body = $("md-body");
   const d = m.details;
