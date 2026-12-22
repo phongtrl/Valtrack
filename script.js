@@ -134,6 +134,7 @@ function init() {
   registerServiceWorker();
   bindEvents();
   bindPeriod();
+  bindFocus();
   showTab(store.get(KEY_TAB) || "overview");
 
   let saved = null;
@@ -1287,6 +1288,7 @@ function render() {
   renderBreakdown("by-map", "map", view);
   renderLog(all);
   renderInsights(all);
+  if ($("focus").open) renderFocus();
   renderBackupNote();
   renderBackLink();
   renderCmpFavorites();
@@ -1304,8 +1306,9 @@ function renderStrip(list) {
   });
 }
 
-function breakdownRow(name, sub, rate) {
-  const row = el("div", "brow");
+function breakdownRow(name, sub, rate, onOpen) {
+  const row = el(onOpen ? "button" : "div", "brow" + (onOpen ? " opens" : ""));
+  if (onOpen) { row.type = "button"; row.addEventListener("click", onOpen); }
   const label = el("span", "", name);
   label.append(el("small", "", sub));
   const bar = el("div", "bar");
@@ -1324,7 +1327,7 @@ function renderBreakdown(id, key, list) {
     box.append(el("p", "empty", "No matches yet."));
     return;
   }
-  rows.forEach((r) => box.append(breakdownRow(r.name, `${r.n} ${r.n === 1 ? "game" : "games"} · K/D ${r.kd.toFixed(2)}`, r.winRate)));
+  rows.forEach((r) => box.append(breakdownRow(r.name, `${r.n} ${r.n === 1 ? "game" : "games"} · K/D ${r.kd.toFixed(2)}`, r.winRate, () => openFocus(key, r.name))));
 }
 
 function renderModeFilter() {
@@ -1816,7 +1819,7 @@ const sameMatch = (a, b) => String(a.id) === String(b.id);
 
 // Neighbours follow the match log order (current game mode, newest first).
 function detailList() {
-  const list = filterMatchLog(scope());
+  const list = focusOn ? focusMatches() : filterMatchLog(scope()); // from an agent or map page, step through its matches
   return list.some((x) => sameMatch(x, detailMatch)) ? list : byDate();
 }
 
@@ -2028,6 +2031,7 @@ function setPrevious(acc) {
 function viewProfile(p) {
   if (!previousAccount && account && !sameId(account, p)) setPrevious({ ...account });
   $("match-detail").close();
+  $("focus").close();
   showTab("overview");
   openAccount({ name: p.name, tag: p.tag, region: null });
 }

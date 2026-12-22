@@ -159,7 +159,7 @@ function renderHighlights(view) {
     const rows = groupBy(key, view).filter((r) => r.n >= 3).sort((a, b) => b.winRate - a.winRate || b.n - a.n);
     const add = (label, r) => {
       const item = el("li");
-      item.append(el("b", "", `${label}: `), document.createTextNode(`${r.name}, ${pct(r.winRate)} win rate over ${r.n} games`));
+      item.append(el("b", "", `${label}: `), focusLink(key, r.name), document.createTextNode(`, ${pct(r.winRate)} win rate over ${r.n} games`));
       list.append(item);
     };
     if (rows.length) add(`Best ${word}`, rows[0]);
@@ -471,8 +471,7 @@ function chipRow(texts) {
   return chips;
 }
 
-function renderWeapons(view) {
-  const box = $("weapons");
+function renderWeapons(view, box = $("weapons")) {
   box.replaceChildren();
   const { rows, multi, matches } = weaponStats(view);
   if (!rows.length) {
@@ -535,8 +534,7 @@ function renderServers(view) {
 const newSides = () => ({ A: [0, 0, 0, 0], D: [0, 0, 0, 0] });
 const rate = (a) => (a[0] ? pct(a[1] / a[0]) : "—");
 
-function renderSides(view) {
-  const box = $("sides");
+function renderSides(view, box = $("sides")) {
   box.replaceChildren();
   const all = newSides();
   const maps = new Map();
@@ -550,7 +548,7 @@ function renderSides(view) {
   });
   if (!matches) { box.append(emptyNote("Side data")); return; }
   const kd = (a) => (a[3] ? (a[2] / a[3]).toFixed(2) : a[2] ? String(a[2]) : "—");
-  const rows = [["All maps", all], ...[...maps].sort((a, b) => b[1].A[0] + b[1].D[0] - (a[1].A[0] + a[1].D[0]))];
+  const rows = [...(maps.size > 1 ? [["All maps", all]] : []), ...[...maps].sort((a, b) => b[1].A[0] + b[1].D[0] - (a[1].A[0] + a[1].D[0]))];
   box.append(statTable(["Map", "Attack won", "Defence won", "Attack K/D", "Defence K/D"], rows.map(([name, t]) => ({
     name,
     cells: [["Attack rounds won", rate(t.A)], ["Defence rounds won", rate(t.D)], ["Attack K/D", kd(t.A)], ["Defence K/D", kd(t.D)]],

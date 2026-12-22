@@ -444,6 +444,16 @@ try { var p = localStorage.getItem("vt:theme") || "auto"; document.documentEleme
   </div>
 </dialog>
 
+<dialog id="focus" class="sheet" aria-labelledby="focus-title">
+  <div class="sheet-inner">
+    <div class="sheet-head">
+      <div><h2 id="focus-title" tabindex="-1" autofocus></h2><p id="focus-sub" class="muted"></p></div>
+      <button id="focus-close" class="quiet" type="button">Close</button>
+    </div>
+    <div id="focus-body"></div>
+  </div>
+</dialog>
+
 <dialog id="match-detail" class="sheet" aria-labelledby="md-title">
   <div class="sheet-inner">
     <div class="sheet-head">
@@ -474,6 +484,7 @@ try { var p = localStorage.getItem("vt:theme") || "auto"; document.documentEleme
 <script src="store.js"></script>
 <script src="enhancements.js"></script>
 <script src="review.js"></script>
+<script src="focus.js"></script>
 <script src="storage.js"></script>
 <script src="period.js"></script>
 <script src="script.js"></script>

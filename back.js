@@ -2,7 +2,7 @@
    then to your own profile. Only after that does it leave Valtrack. Loaded after script.js.
    Every open layer has one browser history entry, and the two are kept in step. */
 (() => {
-  const dialogs = ["match-detail", "help", "changelog"].map($);
+  const dialogs = ["focus", "match-detail", "help", "changelog"].map($);
   const menu = $("account-menu"), link = $("back-link");
   const opened = []; // dialogs in the order they were opened
   let depth = Number(history.state?.vt) || 0;

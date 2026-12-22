@@ -1,5 +1,9 @@
 /* Version history, newest first. Add a new entry at the top for every update. */
 const RELEASES = [
+  { version: "5.3", title: "Agent and map pages", items: [
+    "Tap an agent or a map in Performance or Highlights to see its win rate, sides, weapons and recent matches in one place.",
+    "Each page compares with your overall numbers and follows the time and game mode you have chosen.",
+  ] },
   { version: "5.2", title: "Time filter", items: [
     "Choose 7 days, 30 days, this act or all time. Overview and Performance follow your choice.",
     "The back button on your phone closes what is open and returns to Overview, instead of leaving the app.",
