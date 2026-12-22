@@ -235,7 +235,7 @@ try { var p = localStorage.getItem("vt:theme") || "auto"; document.documentEleme
       <section class="card pad">
         <h2>Servers</h2>
         <div id="servers"></div>
-        <p class="hint">The data centre each match ran on, which is what decides your ping. A "highest win rate" needs at least 5 games on a server, so a lucky few games don't win.</p>
+        <details class="how"><summary>How this is counted</summary><p class="hint">The data centre each match ran on, which is what decides your ping. A "highest win rate" needs at least 5 games on a server, so a lucky few games don't win.</p></details>
       </section>
       </div>
 
@@ -243,27 +243,31 @@ try { var p = localStorage.getItem("vt:theme") || "auto"; document.documentEleme
       <section class="card pad">
         <h2>Weapons</h2>
         <div id="weapons"></div>
-        <p class="hint">Rounds are how often you bought the weapon. Kills and deaths come from the kill feed. Damage and headshots count rounds where you bought that weapon, so guns you picked up are only partly included.</p>
+        <details class="how"><summary>How this is counted</summary><p class="hint">Rounds are how often you bought the weapon. Kills and deaths come from the kill feed. Damage and headshots count rounds where you bought that weapon, so guns you picked up are only partly included.</p></details>
       </section>
+      <div class="two">
       <section class="card pad">
         <h2>Attack and defence</h2>
         <div id="sides"></div>
-        <p class="hint">Sides are worked out from who planted or defused the spike, so a few matches may be missing. The sides swap after round 12.</p>
+        <details class="how"><summary>How this is counted</summary><p class="hint">Sides are worked out from who planted or defused the spike, so a few matches may be missing. The sides swap after round 12.</p></details>
       </section>
+      <div class="stack">
       <section class="card pad">
         <h2>Opening duels and trades</h2>
         <div id="opening"></div>
-        <p class="hint">The opening duel is the first kill of a round. A death counts as avenged when a teammate kills your killer within 5 seconds, and the same goes for the teammates you avenge.</p>
+        <details class="how"><summary>How this is counted</summary><p class="hint">The opening duel is the first kill of a round. A death counts as avenged when a teammate kills your killer within 5 seconds, and the same goes for the teammates you avenge.</p></details>
       </section>
       <section class="card pad">
         <h2>Clutches</h2>
         <div id="clutches"></div>
-        <p class="hint">A clutch is when you are the last one alive on your team against one or more enemies. It counts as won when you survive and your team wins the round.</p>
+        <details class="how"><summary>How this is counted</summary><p class="hint">A clutch is when you are the last one alive on your team against one or more enemies. It counts as won when you survive and your team wins the round.</p></details>
       </section>
+      </div>
+      </div>
       <section class="card pad">
         <h2>Ability use</h2>
         <div id="abilities"></div>
-        <p class="hint">Casts per round of your C, Q, E and X abilities, by agent. X is your ultimate.</p>
+        <details class="how"><summary>How this is counted</summary><p class="hint">Casts per round of your C, Q, E and X abilities, by agent. X is your ultimate.</p></details>
       </section>
       </div>
 
@@ -271,35 +275,27 @@ try { var p = localStorage.getItem("vt:theme") || "auto"; document.documentEleme
       <section class="card pad">
         <h2>Teammates</h2>
         <div id="teammates"></div>
-        <p class="hint">Win rate with players you have queued with at least twice, in the selected game mode.</p>
+        <details class="how"><summary>How this is counted</summary><p class="hint">Win rate with players you have queued with at least twice, in the selected game mode.</p></details>
       </section>
       <section class="card pad">
         <h2>Economy</h2>
         <div id="economy"></div>
-        <p class="hint">The buy type is your team's average loadout value per player at the start of a round: eco under 1,800 credits, force-buy up to 3,299, full buy from 3,300. Rounds 1 and 13 are pistol rounds.</p>
+        <details class="how"><summary>How this is counted</summary><p class="hint">The buy type is your team's average loadout value per player at the start of a round: eco under 1,800 credits, force-buy up to 3,299, full buy from 3,300. Rounds 1 and 13 are pistol rounds.</p></details>
       </section>
       </div>
 
       <div id="performance-trends-content" class="stack" hidden>
-        <section class="card pad">
-          <h2>Competitive performance</h2>
-          <div id="performance-comparison"></div>
-        </section>
+      <div class="two">
+        <section class="card pad flat-chart"><h2>Rank history</h2><div id="rr-chart"></div></section>
+        <section class="card pad"><h2>Last 20 ranked games</h2><div id="performance-comparison"></div></section>
+      </div>
       <section>
         <h2>Trends</h2>
-        <p id="charts-note" class="hint"></p>
+        <div id="chart-picker" class="chips scroller chart-picker" role="group" aria-label="Choose a chart"></div>
         <div id="charts" class="charts"></div>
-        <p class="hint">The thick line is a 5-match average; the thin line is each match.</p>
+        <p class="hint"><span id="charts-note"></span>. The line is a 5-match average; each dot is one match.</p>
       </section>
-      <section>
-        <h2>Rank history</h2>
-        <div id="rr-chart"></div>
-      </section>
-      <section class="card pad">
-        <h2>Tilt check</h2>
-        <div id="tilt"></div>
-        <p class="hint">Based on the matches you have saved in this game mode. A new session starts when two matches are more than 2 hours apart. Small samples can mislead, so look at the number of games.</p>
-      </section>
+      <div class="two">
       <section class="card pad">
         <h2>Rank goal</h2>
         <label class="goal-form" for="goal-select">Target rank
@@ -307,6 +303,12 @@ try { var p = localStorage.getItem("vt:theme") || "auto"; document.documentEleme
         </label>
         <div id="goal-result" class="stack"></div>
       </section>
+      <section class="card pad">
+        <h2>Tilt check</h2>
+        <div id="tilt"></div>
+        <details class="how"><summary>How this is counted</summary><p class="hint">Based on the matches you have saved in this game mode. A new session starts when two matches are more than 2 hours apart. Small samples can mislead, so look at the number of games.</p></details>
+      </section>
+      </div>
     </div>
 
     </div>

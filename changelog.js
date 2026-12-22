@@ -1,5 +1,10 @@
 /* Version history, newest first. Add a new entry at the top for every update. */
 const RELEASES = [
+  { version: "5.1", title: "Shorter Combat and Progress", items: [
+    "Combat: tables are compact on phones, and the explanations are folded under \"How this is counted\".",
+    "Progress: your rank history comes first. On phones, pick one trend at a time.",
+    "Rank goal starts with the answer: about how many games it takes at your win rate.",
+  ] },
   { version: "5.0", title: "A real app feel", items: [
     "Phones and tablets: the five sections sit in a bar at the bottom, your profile opens as a sheet, and you can pull down to fetch your latest matches.",
     "Overview: one rank card with your RR, the way to the next rank and a curve of your last ranked games.",

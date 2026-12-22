@@ -307,13 +307,11 @@ tbody tr:hover { background: rgba(141,120,87,.07); }
 .goal-bar { height: 8px; overflow: hidden; background: var(--line); border-radius: 4px; }
 .goal-bar .fill { border-radius: 4px; transition: width .6s ease; }
 .goal-caption { display: flex; justify-content: space-between; gap: 12px; font-size: .86rem; color: var(--muted); }
-.goal-next { padding: 20px; }
-.goal-next h3 { margin-bottom: 12px; font-size: 1.1rem; }
-.goal-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-.goal-stats b { display: block; font: 400 1.9rem/1.1 var(--serif); font-variant-numeric: tabular-nums; }
-.goal-stats span { font-size: .84rem; color: var(--muted); }
 .goal-verdict { margin: 12px 0 10px; }
-.goal-next svg { display: block; width: 100%; height: auto; }
+.goal-answer { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.goal-answer b { font: 400 1.7rem/1.15 var(--serif); }
+.goal-answer span { font-size: .86rem; color: var(--muted); }
+#goal-result svg { display: block; width: 100%; height: auto; }
 .est small { display: block; font-size: .74rem; color: var(--muted); }
 .goal-form { max-width: 260px; margin: 8px 0 18px; }
 
@@ -499,7 +497,6 @@ dialog p { margin-bottom: 18px; }
 @keyframes sheet-up { from { transform: translateY(100%); } }
 
 @media (max-width: 640px) {
-  .goal-stats { grid-template-columns: 1fr; }
 }
 
 @media (max-width: 720px) {
@@ -771,4 +768,50 @@ dialog p { margin-bottom: 18px; }
   .rank-now .label { display: none; }
   .rank-points small { display: block; max-width: 74px; margin-left: auto; line-height: 1.3; }
   .rank-peak small { display: none; }
+}
+
+/* Performance: key facts, folded explanations, compact tables */
+.facts { display: flex; flex-wrap: wrap; gap: 8px 28px; margin-bottom: 14px; }
+.fact { display: grid; font-size: .92rem; }
+.fact span { font-size: .78rem; color: var(--muted); }
+.fact b { font-weight: 500; }
+.how { margin-top: 14px; font-size: .84rem; }
+.how summary { width: fit-content; padding: 4px 0; color: var(--muted); cursor: pointer; }
+.how .hint { margin: 6px 0 0; }
+.how .cmp-catchup { margin-top: 10px; padding: 0; background: none; border: 0; box-shadow: none; }
+.two > *, .stack { min-width: 0; }
+.flat-chart .chart { padding: 0; background: none; border: 0; box-shadow: none; }
+.performance-metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.performance-metric { padding: 0; border: 0; }
+.chart-picker { display: none; margin-bottom: 12px; }
+.tbl .bar { max-width: 220px; }
+@media (max-width: 720px) {
+  .chart-picker { display: flex; }
+  #charts > :not(.picked) { display: none; }
+  .facts { display: grid; gap: 6px; }
+  .fact { display: flex; justify-content: space-between; gap: 14px; }
+  .fact span { flex: none; font-size: .86rem; }
+  .fact b { text-align: right; }
+  .performance-value { gap: 2px 6px; }
+}
+@media (max-width: 640px) {
+  .tbl:not(#friends .tbl) .tbl-head { display: grid; align-items: end; padding: 6px 0; font-size: .7rem; line-height: 1.25; }
+  .tbl:not(#friends .tbl) .tbl-head, .tbl:not(#friends .tbl) .tbl-row { grid-template-columns: minmax(0, 1.9fr) repeat(var(--n), minmax(0, 1fr)); gap: 6px; }
+  .tbl:not(#friends .tbl) .tbl-row { padding: 9px 0; font-size: .9rem; }
+  .tbl:not(#friends .tbl) .tbl-name { grid-column: 1; }
+  .tbl:not(#friends .tbl) .tbl-row > span::before { display: none; }
+  .tbl:not(#friends .tbl) .tbl-row > span, .tbl:not(#friends .tbl) .tbl-head > :not(:first-child) { text-align: right; }
+  .tbl.wide:not(#friends .tbl) .tbl-row { font-size: .84rem; }
+}
+#tab-performance .two { align-items: start; }
+#sides .tbl-row:nth-child(2) { font-weight: 500; }
+@media (max-width: 1000px) { #tab-performance .two:has(.tbl) { grid-template-columns: 1fr; } }
+@media (max-width: 640px) {
+  .tbl:not(.wide, #friends .tbl) .tbl-head, .tbl:not(.wide, #friends .tbl) .tbl-row { grid-template-columns: minmax(0, 2.4fr) repeat(var(--n), minmax(0, 1fr)); }
+}
+@media (max-width: 360px) {
+  .tbl:not(#friends .tbl) .tbl-head { font-size: .6rem; }
+  .tbl:not(#friends .tbl) .tbl-row { font-size: .8rem; }
+  .tbl.wide:not(#friends .tbl) .tbl-head, .tbl.wide:not(#friends .tbl) .tbl-row { gap: 4px; }
+  .tbl.wide:not(#friends .tbl) .tbl-row { font-size: .72rem; }
 }

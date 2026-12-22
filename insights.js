@@ -334,6 +334,17 @@ function renderCharts(view) {
     chartCard("Headshot percentage", played.map((x) => x.p.hs), (v) => Math.round(v) + "%", { meta: played.map((x) => x.meta) }),
     chartCard("Damage per round", played.map((x) => x.p.adr), (v) => String(Math.round(v)), { meta: played.map((x) => x.meta) })
   );
+  pickChart(store.get(KEY_CHART));
+}
+
+// Phones show one trend at a time; wider screens show them all. Same order as in renderCharts.
+const KEY_CHART = "vt:trend-chart";
+const CHART_NAMES = ["Combat score", "K/D", "Win rate", "Headshots", "Damage"];
+
+function pickChart(choice) {
+  const index = CHART_NAMES[choice] ? Number(choice) : 0;
+  [...$("charts").children].forEach((c, i) => c.classList.toggle("picked", i === index));
+  [...$("chart-picker").children].forEach((b, i) => b.setAttribute("aria-pressed", String(i === index)));
 }
 
 // The last ranked games as a small curve on Overview. Tapping it opens the full chart.
@@ -407,6 +418,8 @@ const emptyNote = (what) => el("p", "empty", `${what} loads with Fetch latest an
 function statTable(headers, rows, cols) {
   const table = el("div", "tbl");
   table.style.setProperty("--cols", cols);
+  table.style.setProperty("--n", headers.length - 1);
+  if (headers.length > 5) table.classList.add("wide");
   const head = el("div", "tbl-head");
   headers.forEach((h) => head.append(el("span", "", h)));
   table.append(head);
@@ -446,8 +459,14 @@ function statTable(headers, rows, cols) {
 }
 
 function chipRow(texts) {
-  const chips = el("div", "md-chips tbl-chips");
-  texts.filter(Boolean).forEach((t) => chips.append(el("span", "md-chip", t)));
+  const chips = el("div", "facts");
+  texts.filter(Boolean).forEach((t) => {
+    const cut = t.indexOf(": ");
+    const fact = el("span", "fact");
+    if (cut > 0) fact.append(el("span", "", t.slice(0, cut)), el("b", "", t.slice(cut + 2)));
+    else fact.append(el("b", "", t));
+    chips.append(fact);
+  });
   return chips;
 }
 
@@ -530,8 +549,6 @@ function renderSides(view) {
   });
   if (!matches) { box.append(emptyNote("Side data")); return; }
   const kd = (a) => (a[3] ? (a[2] / a[3]).toFixed(2) : a[2] ? String(a[2]) : "—");
-  const line = (name, t) => `${name}: ${rate([t[0], t[1]])} of rounds won, K/D ${kd(t)}`;
-  box.append(chipRow([line("Attack", all.A), line("Defence", all.D)]));
   const rows = [["All maps", all], ...[...maps].sort((a, b) => b[1].A[0] + b[1].D[0] - (a[1].A[0] + a[1].D[0]))];
   box.append(statTable(["Map", "Attack won", "Defence won", "Attack K/D", "Defence K/D"], rows.map(([name, t]) => ({
     name,
@@ -785,6 +802,7 @@ function catchupEl(title, sub, size, rows, swings) {
   const results = rows.map(([rate]) => simulateClimb(size, rate, swings));
   const max = Math.max(1, ...results.filter(Boolean).map((r) => r.median));
   const card = el("div", "cmp-catchup card");
+  card.estimate = results[0];
   card.append(el("h3", "", title), el("p", "sub", sub));
   rows.forEach(([, label], i) => {
     const r = results[i];
@@ -869,21 +887,20 @@ function renderGoal() {
     : share >= 0.3 ? "A win may take you there."
     : share > 0 ? "A win is unlikely to be enough on its own."
     : `One win is not enough. You need at least ${Math.ceil(gap / Math.max(...swings.wins))} wins.`;
-  const next = el("div", "goal-next card");
-  const stats = el("div", "goal-stats");
-  const stat = (value, text) => { const box = el("div"); box.append(el("b", "", value), el("span", "", text)); return box; };
-  stats.append(
-    stat(pct(share), `of your usual wins are worth ${gap} RR or more`),
-    stat(pct((rate ?? 0.5) * share), `chance to rank up next game at a ${pct(rate ?? 0.5)} win rate`)
-  );
-  next.append(el("h3", "", "Your next game"), stats, el("p", "goal-verdict", verdict));
-  if (swings.own) {
-    next.append(winStrip(swings.wins, gap), el("p", "chart-foot", `Your last ${swings.wins.length} wins by RR gained. Green dots would be enough.`));
-  } else {
-    next.append(el("p", "chart-foot", "There is no rank history yet, so a win is assumed to be worth about 14 to 26 RR."));
-  }
+  const games = catchupEl(`Games to reach ${select.value}`, "How many games it takes, at different win rates", gap, rateRows(true), swings);
+  const own = games.estimate; // the first row: your recent win rate, or 50% when there are too few games
+  const answer = el("div", "goal-answer");
+  answer.append(el("b", "", own ? `About ${gamesLabel(own.median)}` : "Unlikely"), el("span", "", `at a ${pct(rate ?? 0.5)} win rate`));
+  out.append(progress, answer, el("p", "goal-verdict", verdict));
 
-  out.append(progress, next, catchupEl(`Games to reach ${select.value}`, "How many games it takes, at different win rates", gap, rateRows(true), swings));
+  // Only worth showing when a single win could be enough.
+  if (share > 0) {
+    out.append(el("p", "hint", `${pct(share)} of your usual wins are worth ${gap} RR or more.`));
+    if (swings.own) out.append(winStrip(swings.wins, gap), el("p", "chart-foot", `Your last ${swings.wins.length} wins by RR gained. Green dots would be enough.`));
+  }
+  const more = el("details", "how");
+  more.append(el("summary", "", "Compare win rates"), games);
+  out.append(more);
 }
 
 function bindInsights() {
@@ -894,6 +911,12 @@ function bindInsights() {
       document.querySelectorAll(".chart-guide.on").forEach((g) => g.classList.remove("on"));
       document.querySelectorAll(".chart-node.active").forEach((d) => d.classList.remove("active"));
     }
+  });
+  CHART_NAMES.forEach((name, i) => {
+    const chip = el("button", "chip", name);
+    chip.type = "button";
+    chip.addEventListener("click", () => { store.set(KEY_CHART, i); pickChart(i); });
+    $("chart-picker").append(chip);
   });
   const select = $("goal-select");
   for (let i = 0; i <= 24; i++) select.append(new Option(rankNameAt(i), rankNameAt(i)));
@@ -918,7 +941,7 @@ function renderPerformanceComparison() {
     ["K/D", "kd", 1, 2, "", ""],
     ["ACS", "acs", 1, 1, "", ""]
   ];
-  box.append(el("p", "hint", `Latest: ${recent.n} matches · Previous: ${previous.n} matches`));
+  box.append(el("p", "hint", previous.n ? `Compared with the ${previous.n} before` : `${recent.n} saved so far`));
   const cards = el("div", "performance-metrics");
   for (const [name, key, scale, digits, unit, deltaUnit] of metrics) {
     const now = recent[key] * scale;
@@ -932,12 +955,11 @@ function renderPerformanceComparison() {
       value.append(el("span", delta > 0 ? "r-win" : delta < 0 ? "r-loss" : "muted", direction + Math.abs(delta).toFixed(digits) + deltaUnit));
     }
     card.append(el("span", "muted", name), value);
-    if (previous.n) card.append(el("small", "muted", `Previously ${before.toFixed(digits)}${unit}`));
+    if (previous.n) card.append(el("small", "muted", `Was ${before.toFixed(digits)}${unit}`));
     cards.append(card);
   }
   box.append(cards);
   if (!previous.n) box.append(el("p", "hint", "Save at least 21 competitive matches to compare periods."));
-  else if (previous.n < 20) box.append(el("p", "hint", "The previous period has fewer than 20 saved matches."));
 }
 
 function renderInsights(view) {
