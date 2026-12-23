@@ -1,5 +1,8 @@
 /* Version history, newest first. Add a new entry at the top for every update. */
 const RELEASES = [
+  { version: "5.4.1", title: "Rank protection fix", items: [
+    "Rank protection no longer shows 0 shields unless your rank history confirms it, and it shows the days your shields were used.",
+  ] },
   { version: "5.4", title: "Since last time", items: [
     "Refresh after playing, and Overview shows your record, RR and best match since your last visit.",
     "\"Work on this\" points to your clearest weak spot, and only when there are enough rounds or games behind it.",

@@ -52,6 +52,7 @@ async function fetchRrHistory(force = false, maxAge = FRESH_MS) {
     setDataState("rr", "success");
     renderInsights(scope());
     renderLog(scope());
+    if (shieldRank) renderShields(shieldRank);
     if ($("match-detail").open && detailMatch) renderMatchDetail();
   } catch (e) {
     if (rrKey() === owner) setDataState("rr", "error", e.message || "RR history refresh failed.");

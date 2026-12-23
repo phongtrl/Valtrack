@@ -644,8 +644,38 @@ function renderRankProgress(current) {
   $("rank-next").textContent = `${Math.max(0, 100 - rr)} RR to ${rankNameAt(idx + 1)}`;
 }
 
+// The shields used since you entered this tier, counted from the saved rank history: { left, used: [times] }.
+// Only a loss that starts at 0 RR uses one; falling to 0 RR doesn't. Returns null when a game may be missing.
+function countShields(current) {
+  const [newest] = rrHistory;
+  if (!newest || newest.tier !== current.tier?.name || newest.rr !== Number(current.rr)) return null;
+  const now = rankIndex(newest.tier);
+  const used = [];
+  for (let i = 0; i < rrHistory.length - 1; i++) {
+    const game = rrHistory[i], before = rrHistory[i + 1];
+    const from = rankIndex(before.tier);
+    if (from === null) return null;
+    if (from !== now) { // the game that brought you into this tier, with two fresh shields
+      const entered = from === now - 1 ? game.change > 0 && before.rr + game.change >= 100
+        : from === now + 1 && game.change < 0 && before.rr + game.change <= 0;
+      return entered ? { left: Math.max(0, MAX_SHIELDS - used.length), used } : null;
+    }
+    const sum = before.rr + game.change;
+    if (sum !== game.rr && !(sum < 0 && game.rr === 0)) return null; // the numbers don't connect
+    if (before.rr === 0 && game.rr === 0) {
+      const result = matches.find((m) => String(m.id) === game.id)?.result;
+      if (game.change < 0 || result === "loss") used.push(game.time);
+      else if (result !== "draw") return null; // no RR change, and the match isn't saved: a draw or a shielded loss
+    }
+  }
+  return null;
+}
+
 // Rank shields exist only in the first tier of a rank, and are used one at a time by losing at 0 RR.
+let shieldRank = null; // the rank last shown, so the count can be checked again once the rank history arrives
+
 function renderShields(current) {
+  shieldRank = current;
   const box = $("rank-shields");
   box.replaceChildren();
   const idx = current ? rankIndex(current.tier?.name) : null;
@@ -656,12 +686,15 @@ function renderShields(current) {
     box.append(el("small", atZero ? "r-loss" : "", atZero ? "No rank protection. The next loss deranks you." : "No rank protection in this tier"));
     return;
   }
+  // The data source always sends a number, so its 0 can also mean "unknown". It only counts when the rank history agrees.
   const raw = current.rank_protection_shields;
-  if (!Number.isInteger(raw)) {
-    box.append(el("small", "", "Rank protection count unavailable"));
+  const counted = countShields(current);
+  const reported = Number.isInteger(raw) && raw > 0 ? Math.min(MAX_SHIELDS, raw) : null;
+  const left = reported ?? counted?.left ?? null;
+  if (left === null) {
+    box.append(el("small", "", "Shields left: not confirmed. See Rank Details in Valorant."));
     return;
   }
-  const left = Math.min(MAX_SHIELDS, Math.max(0, raw));
   const row = el("span", "shield-row");
   const icons = el("span", "shield-icons");
   icons.innerHTML = Array.from({ length: MAX_SHIELDS }, (_, i) => `<svg class="shield${i < left ? " on" : ""}" viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="${SHIELD_PATH}"/></svg>`).join("");
@@ -670,6 +703,10 @@ function renderShields(current) {
     ? (atZero ? "The next loss deranks you." : "A loss at 0 RR deranks you.")
     : (atZero ? "The next loss uses one." : "A loss at 0 RR uses one.");
   box.append(row, el("small", left === 0 && atZero ? "r-loss" : "", note));
+  if (counted?.used.length && counted.left === left) {
+    const days = counted.used.slice(0, MAX_SHIELDS).reverse().map((t) => shortDate(localDay(t)));
+    box.append(el("small", "", `Used ${[...new Set(days)].join(" and ")}.`));
+  }
 }
 
 async function fetchRankStats(force = false, maxAge = FRESH_MS) {
