@@ -1,6 +1,6 @@
 /* Offline support: the app files are cached and refreshed in the background. API calls are never cached. */
-const CACHE = "vt-v541-shield-count";
-const SHELL = ["./", "index.html", "style.css", "script.js", "insights.js", "friends.js", "store.js", "enhancements.js", "review.js", "focus.js", "coach.js", "storage.js", "period.js", "back.js", "changelog.js", "updates.js", "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-180.png"];
+const CACHE = "vt-v550-vt-logo";
+const SHELL = ["./", "index.html", "style.css", "script.js", "insights.js", "friends.js", "store.js", "enhancements.js", "review.js", "focus.js", "coach.js", "storage.js", "period.js", "back.js", "changelog.js", "updates.js", "manifest.webmanifest", "icon.svg", "icon-vt-192.png", "icon-vt-512.png", "icon-vt-180.png"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL.map((url) => new Request(url, { cache: "reload" })))).then(() => self.skipWaiting()));

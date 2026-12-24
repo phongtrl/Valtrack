@@ -1,5 +1,8 @@
 /* Version history, newest first. Add a new entry at the top for every update. */
 const RELEASES = [
+  { version: "5.5", title: "New logo", items: [
+    "The Valtrack name is now the logo, with a simple VT mark for the app icon, the browser tab and phones.",
+  ] },
   { version: "5.4.1", title: "Rank protection fix", items: [
     "Rank protection no longer shows 0 shields unless your rank history confirms it, and it shows the days your shields were used.",
   ] },

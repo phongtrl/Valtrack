@@ -8,7 +8,9 @@
 <meta name="description" content="Valtrack: analyse your Valorant games and see your progress.">
 <meta name="apple-mobile-web-app-title" content="Valtrack">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="icon" href="icon-vt-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="icon-vt-180.png">
 <script>/* set the theme before first paint (script.js keeps it updated) */
 try { var p = localStorage.getItem("vt:theme") || "auto"; document.documentElement.dataset.theme = (p === "dark" || (p === "auto" && matchMedia("(prefers-color-scheme: dark)").matches)) ? "dark" : "light"; } catch (e) {}
 </script>
@@ -16,20 +18,14 @@ try { var p = localStorage.getItem("vt:theme") || "auto"; document.documentEleme
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <symbol id="logo" viewBox="38 39 125 108">
-    <polyline points="44,64 79,138 112,92 149,53" style="fill:none;stroke:currentColor;stroke-width:8;stroke-linecap:round;stroke-linejoin:round"/>
-    <circle cx="79" cy="138" r="5" style="fill:currentColor;stroke:var(--logo-gap, var(--page));stroke-width:3"/>
-    <circle cx="112" cy="92" r="5" style="fill:currentColor;stroke:var(--logo-gap, var(--page));stroke-width:3"/>
-    <circle cx="149" cy="53" r="12" style="fill:var(--wood)"/>
-  </symbol>
+  <symbol id="logo" viewBox="13 27 74 47"><path d="M18 32L35.8 69L53.6 32H82M68.4 32V69" fill="none" stroke="currentColor" stroke-width="8.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="logo-name" viewBox="0 -745 3882 765"><path d="M307 0 24 -700H149L370 -133H326L549 -700H672L387 0Z M909 10Q844 10 791.5 -23Q739 -56 708.5 -112.5Q678 -169 678 -239Q678 -310 708.5 -366.5Q739 -423 791.5 -456.5Q844 -490 909 -490Q964 -490 1006.5 -466.5Q1049 -443 1074 -402Q1099 -361 1099 -309V-171Q1099 -119 1074.5 -78Q1050 -37 1007 -13.5Q964 10 909 10ZM927 -94Q988 -94 1025.5 -135Q1063 -176 1063 -240Q1063 -283 1046 -316Q1029 -349 998.5 -367.5Q968 -386 927 -386Q887 -386 856.5 -367.5Q826 -349 808.5 -316Q791 -283 791 -240Q791 -197 808.5 -164Q826 -131 856.5 -112.5Q887 -94 927 -94ZM1056 0V-129L1075 -246L1056 -362V-480H1166V0Z M1294 0V-720H1404V0Z M1605 0V-680H1715V0ZM1490 -380V-480H1830V-380Z M1916 0V-480H2026V0ZM2026 -267 1988 -286Q1988 -377 2028.5 -433.5Q2069 -490 2151 -490Q2187 -490 2216 -477Q2245 -464 2270 -435L2198 -361Q2185 -375 2169 -381Q2153 -387 2132 -387Q2086 -387 2056 -358Q2026 -329 2026 -267Z M2548 10Q2483 10 2430.5 -23Q2378 -56 2347.5 -112.5Q2317 -169 2317 -239Q2317 -310 2347.5 -366.5Q2378 -423 2430.5 -456.5Q2483 -490 2548 -490Q2603 -490 2645.5 -466.5Q2688 -443 2713 -402Q2738 -361 2738 -309V-171Q2738 -119 2713.5 -78Q2689 -37 2646 -13.5Q2603 10 2548 10ZM2566 -94Q2627 -94 2664.5 -135Q2702 -176 2702 -240Q2702 -283 2685 -316Q2668 -349 2637.5 -367.5Q2607 -386 2566 -386Q2526 -386 2495.5 -367.5Q2465 -349 2447.5 -316Q2430 -283 2430 -240Q2430 -197 2447.5 -164Q2465 -131 2495.5 -112.5Q2526 -94 2566 -94ZM2695 0V-129L2714 -246L2695 -362V-480H2805V0Z M3154 10Q3083 10 3025.5 -23Q2968 -56 2935 -113Q2902 -170 2902 -240Q2902 -311 2935 -367.5Q2968 -424 3025.5 -457Q3083 -490 3154 -490Q3210 -490 3258.5 -468.5Q3307 -447 3341 -407L3269 -334Q3248 -359 3218.5 -371.5Q3189 -384 3154 -384Q3113 -384 3081.5 -365.5Q3050 -347 3032.5 -315Q3015 -283 3015 -240Q3015 -198 3032.5 -165.5Q3050 -133 3081.5 -114.5Q3113 -96 3154 -96Q3189 -96 3218.5 -108.5Q3248 -121 3269 -146L3341 -73Q3307 -33 3258.5 -11.5Q3210 10 3154 10Z M3731 0 3528 -245 3730 -480H3861L3629 -216L3634 -279L3871 0ZM3426 0V-720H3536V0Z" fill="currentColor"/></symbol>
 </svg>
 
 <div id="splash" class="splash" aria-hidden="true">
-  <svg class="splash-logo" viewBox="38 39 125 108">
-    <polyline class="splash-line" pathLength="1" points="44,64 79,138 112,92 149,53"/>
-    <circle class="splash-node" cx="79" cy="138" r="5"/>
-    <circle class="splash-node" cx="112" cy="92" r="5"/>
-    <circle class="splash-peak" cx="149" cy="53" r="12"/>
+  <svg class="splash-logo" viewBox="13 27 74 47">
+    <path class="splash-line" pathLength="1" d="M18 32L35.8 69L53.6 32H82"/>
+    <path class="splash-line" pathLength="1" d="M68.4 32V69"/>
   </svg>
 </div>
 
@@ -39,7 +35,7 @@ try { var p = localStorage.getItem("vt:theme") || "auto"; document.documentEleme
 
   <!-- First screen: choose who to track -->
   <section id="welcome" class="welcome" hidden>
-    <h1 class="wordmark"><svg class="logo" aria-hidden="true"><use href="#logo"/></svg>Valtrack</h1>
+    <h1 class="wordmark"><svg class="logo-name" role="img" aria-label="Valtrack"><use href="#logo-name"/></svg></h1>
     <p class="tagline"><span>Analyse your games.</span> <span>See your progress.</span></p>
     <p class="muted">Enter your username and tag to get started.</p>
     <form id="account-form" class="id-form">
@@ -60,7 +56,7 @@ try { var p = localStorage.getItem("vt:theme") || "auto"; document.documentEleme
   <div id="app" hidden>
 
     <header class="topbar">
-      <a class="brand" href="./"><svg class="logo" aria-hidden="true"><use href="#logo"/></svg><span class="brand-text"><span class="brand-name">Valtrack</span><span class="brand-sub"><span>Analyse your games.</span> <span>See your progress.</span></span></span></a>
+      <a class="brand" href="./" aria-label="Valtrack"><svg class="logo" aria-hidden="true"><use href="#logo"/></svg><span class="brand-text"><svg class="logo-name" aria-hidden="true"><use href="#logo-name"/></svg><span class="brand-sub"><span>Analyse your games.</span> <span>See your progress.</span></span></span></a>
       <div id="navbar" class="navbar">
         <nav class="tabs" role="tablist" aria-label="Sections">
           <button id="tabbtn-overview" class="tab" role="tab" type="button" aria-controls="tab-overview" aria-selected="true" data-tab="overview"><svg class="icon tab-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7M6 9.5V20h12V9.5"/></svg><span>Overview</span></button>
