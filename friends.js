@@ -152,7 +152,7 @@ function announce(m) {
   $("toast-view").onclick = () => { $("toast").hidden = true; openMatch(m.id); };
   $("toast").hidden = false;
   if ("Notification" in window && Notification.permission === "granted" && document.hidden) {
-    new Notification("Valtrack: new match", { body: text, icon: "icon-vt-192.png" });
+    new Notification("Valtrack: new match", { body: text, icon: "icon-sharp-192.png" });
   }
 }
 

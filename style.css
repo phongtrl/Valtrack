@@ -75,15 +75,20 @@ label { display: grid; gap: 2px; font-size: .82rem; color: var(--muted); }
 /* ---------- Splash ---------- */
 .splash { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; background: var(--page); transition: opacity .4s ease, visibility .4s; }
 .splash.is-done { opacity: 0; visibility: hidden; }
-.splash-logo { width: min(140px, 36vw); height: auto; overflow: visible; }
-.splash-line { fill: none; stroke: var(--ink); stroke-width: 8.6; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1 2; animation: splash-draw .7s cubic-bezier(.6, 0, .3, 1) both; }
-.splash-line + .splash-line { animation-duration: .3s; animation-delay: .6s; }
-@keyframes splash-draw { from { stroke-dashoffset: 1; } }
+.splash-mark { display: grid; justify-items: center; gap: 18px; }
+.splash-logo { width: min(150px, 38vw); height: auto; }
+.splash-line { fill: var(--ink); animation: splash-down .4s cubic-bezier(.6, 0, .3, 1) both; }
+.splash-t { fill: var(--wood); animation: splash-across .4s cubic-bezier(.6, 0, .3, 1) .3s both; }
+.splash-name { width: 118px; height: 22px; color: var(--ink); animation: splash-fade .3s ease-out .6s both; }
+@keyframes splash-down { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
+@keyframes splash-across { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+@keyframes splash-fade { from { opacity: 0; } }
 
 /* ---------- Welcome ---------- */
 .welcome { min-height: 100vh; min-height: 100dvh; display: grid; place-content: center; justify-items: center; gap: 14px; padding: 40px 0; text-align: center; }
 .wordmark { display: flex; align-items: center; justify-content: center; margin-bottom: 14px; gap: .3em; font-size: clamp(2.6rem, 9vw, 3.6rem); letter-spacing: .01em; }
-.wordmark .logo-name { display: block; width: min(100%, 260px); height: auto; aspect-ratio: 5.075; }
+.wordmark .logo-full { display: block; width: min(100%, 330px); height: auto; aspect-ratio: 7.017; }
+.foot .logo-full { display: block; width: 168px; height: 24px; margin: 0 auto 12px; color: var(--ink); }
 .tagline span { display: inline-block; } /* a line break only ever falls between the two sentences */
 .tagline { max-width: 30ch; font-size: 1.1rem; line-height: 1.4; color: var(--ink); }
 .welcome .id-form { width: min(500px, 100%); margin-top: 12px; }
@@ -97,8 +102,8 @@ label { display: grid; gap: 2px; font-size: .82rem; color: var(--muted); }
 /* ---------- Top bar and navigation ---------- */
 .topbar { position: sticky; top: 0; z-index: 50; display: flex; align-items: stretch; gap: 16px; min-height: 60px; margin: 0 calc(-1 * var(--edge)); padding: 0 var(--edge); background: var(--paper); border-bottom: 1px solid var(--line); }
 .brand { display: flex; align-items: center; gap: 10px; align-self: center; line-height: 1.2; color: inherit; text-decoration: none; white-space: nowrap; }
-.brand .logo { display: none; flex: none; width: 36px; height: 23px; }
-.brand .logo-name { display: block; width: 96px; height: 19px; margin-bottom: 2px; }
+.brand .logo { flex: none; width: 51px; height: 28px; }
+.brand .logo-name { display: block; width: 91px; height: 17px; margin-bottom: 3px; }
 .brand-text { display: flex; flex-direction: column; justify-content: center; }
 .brand-sub { font-size: .68rem; color: var(--muted); }
 .brand-sub span { display: inline-block; }
@@ -463,8 +468,10 @@ dialog p { margin-bottom: 18px; }
   body { overscroll-behavior-y: contain; -webkit-tap-highlight-color: transparent; }
   main { padding-bottom: calc(24px + var(--dock)); }
   .topbar { align-items: center; gap: 4px; min-height: calc(54px + env(safe-area-inset-top)); padding-top: env(safe-area-inset-top); background: var(--page); border-bottom-color: transparent; }
-  .brand-text, .change-label { display: none; }
-  .brand .logo { display: block; }
+  .brand-sub, .change-label { display: none; }
+  .brand { gap: 8px; }
+  .brand .logo { width: 38px; height: 21px; }
+  .brand .logo-name { width: 81px; height: 15px; margin: 0; }
   .change-name { display: block; }
   .navbar { justify-content: flex-start; min-width: 0; }
   .tabs { position: fixed; z-index: 55; right: 0; bottom: 0; left: 0; justify-content: center; gap: 0; height: var(--dock); padding: 0 4px env(safe-area-inset-bottom); background: var(--card); border-top: 1px solid var(--line); }
@@ -535,8 +542,9 @@ dialog p { margin-bottom: 18px; }
   .update-icon.checking .update-arrow { animation: update-drop 1.6s ease-in-out infinite !important; }
   .tool.is-loading .refresh { animation: spin 1.6s linear infinite !important; } /* a loading spinner is feedback, so it stays, only slower */
   /* the logo draws in place without moving across the screen, so it stays too */
-  .splash-line { animation: splash-draw .7s cubic-bezier(.6, 0, .3, 1) both !important; }
-  .splash-line + .splash-line { animation-duration: .3s !important; animation-delay: .6s !important; }
+  .splash-line { animation: splash-down .4s cubic-bezier(.6, 0, .3, 1) both !important; }
+  .splash-t { animation: splash-across .4s cubic-bezier(.6, 0, .3, 1) .3s both !important; }
+  .splash-name { animation: splash-fade .3s ease-out .6s both !important; }
   .splash { transition: opacity .3s ease, visibility .3s !important; }
 }
 #cmp-result.stack { --gap: 14px; }
@@ -859,3 +867,6 @@ dialog p { margin-bottom: 18px; }
 @media (max-width: 640px) { .advice { flex-direction: column; align-items: flex-start; } }
 .since-head h2, .since-head button { white-space: nowrap; }
 @media (max-width: 360px) { .since-head span { display: none; } }
+/* Narrow phones: the name beside the mark, the tag only in the account sheet */
+@media (max-width: 480px) { .long-name .brand-text, .change-name small { display: none; } .change-name { font-size: .92rem; } }
+@media (max-width: 374px) { .brand-text { display: none; } .change-name { font-size: 1rem; } }

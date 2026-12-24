@@ -1,5 +1,8 @@
 /* Version history, newest first. Add a new entry at the top for every update. */
 const RELEASES = [
+  { version: "5.5.1", title: "Sharper logo", items: [
+    "The VT mark now has straight, pointed edges and a gold T, and the Valtrack name stands beside it across the app.",
+  ] },
   { version: "5.5", title: "New logo", items: [
     "The Valtrack name is now the logo, with a simple VT mark for the app icon, the browser tab and phones.",
   ] },

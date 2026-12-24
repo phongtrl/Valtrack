@@ -182,6 +182,7 @@ async function openAccount(acc) {
   $("welcome").hidden = true;
   $("app").hidden = false;
   $("who").replaceChildren(document.createTextNode(account.name), el("small", "", "#" + account.tag));
+  $("change-name").closest(".topbar").classList.toggle("long-name", account.name.length > 6); // phones: room for the name first
   $("change-name").replaceChildren(document.createTextNode(account.name), el("small", "", "#" + account.tag));
   setStatus(matches.length ? "" : "No matches saved yet. Press Fetch latest to load them.");
   updateFavoriteButton();

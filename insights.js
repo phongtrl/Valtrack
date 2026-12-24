@@ -121,10 +121,18 @@ function downloadSessionCard(recap, status) {
   }
   ctx.fillStyle = "#23251f";
   ctx.fillRect(0, 0, canvas.width, canvas.height);
-  ctx.fillStyle = "#b79b6e";
-  ctx.fillRect(52, 52, 52, 5);
+  // The logo, drawn from the same shapes as in the page.
+  const drawShape = (shape, color, x, y, scale) => {
+    ctx.setTransform(scale, 0, 0, scale, x, y);
+    ctx.fillStyle = color;
+    ctx.fill(new Path2D(shape.getAttribute("d")));
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+  };
+  const [tShape, vShape] = document.querySelectorAll("#logo path");
+  drawShape(tShape, "#c2a267", 46.4, 26, .94);
+  drawShape(vShape, "#f2efe8", 46.4, 26, .94);
+  drawShape(document.querySelector("#logo-name path"), "#f2efe8", 154, 88, .0475);
   const rows = [
-    [24, 95, "VALTRACK"],
     [52, 165, "Today’s session"],
     [22, 210, `${recap.today} · ${recap.mode}${recap.player ? ` · ${recap.player}` : ""}`],
     [42, 296, `${recap.record}    /    ${recap.rr}`],
